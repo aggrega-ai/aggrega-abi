@@ -735,9 +735,13 @@ fn float_boundary_vectors() {
 const SOURCE: &str = include_str!("parity.rs");
 
 /// STANDALONE_FIXTURES are the corpus files that are deliberately NOT vector
-/// pairs, each consumed by its own dedicated test in every harness that reads this
-/// tree. They are named so that a fixture arriving in the corpus and wired nowhere
+/// pairs. They are named so that a fixture arriving in the corpus and wired nowhere
 /// cannot pass as one of these.
+///
+/// float_vectors.json is read by a dedicated test in every harness here.
+/// pointer_escape.json is the exception: no harness in this repository reads it; the
+/// pointer-escape tests of aggrega-cli, aggrega-pdk, aggrega-schemas and
+/// aggrega-plugins do, and it is named here so the census accepts it.
 const STANDALONE_FIXTURES: &[&str] = &["float_vectors.json", "pointer_escape.json"];
 
 /// corpus_vectors returns the vector names committed to the shared tree, having
