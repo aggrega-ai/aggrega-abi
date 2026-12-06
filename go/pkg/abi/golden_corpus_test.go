@@ -55,7 +55,7 @@ var goldenPairSuffixes = []string{".golden.json", ".cbor.hex"}
 // pairs, each consumed by its own dedicated test in every harness that reads this
 // tree. They are named so that a fixture arriving in the corpus and wired nowhere
 // cannot pass as one of these.
-var standaloneFixtures = []string{"float_vectors.json"}
+var standaloneFixtures = []string{"float_vectors.json", "pointer_escape.json"}
 
 // parityCallSite matches an invocation of the shared parity helper and captures
 // the vector name it asserts.

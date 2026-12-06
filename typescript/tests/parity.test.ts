@@ -576,7 +576,7 @@ test("float-boundary vectors", () => {
 // each consumed by its own dedicated test in every harness that reads this tree.
 // They are named so that a fixture arriving in the corpus and wired nowhere cannot
 // pass as one of these.
-const standaloneFixtures = ["float_vectors.json"];
+const standaloneFixtures = ["float_vectors.json", "pointer_escape.json"];
 
 // corpusVectors returns the vector names committed to the shared tree, having first
 // asserted that every name carries BOTH halves of its pair and that every file

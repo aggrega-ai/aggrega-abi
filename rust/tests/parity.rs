@@ -738,7 +738,7 @@ const SOURCE: &str = include_str!("parity.rs");
 /// pairs, each consumed by its own dedicated test in every harness that reads this
 /// tree. They are named so that a fixture arriving in the corpus and wired nowhere
 /// cannot pass as one of these.
-const STANDALONE_FIXTURES: &[&str] = &["float_vectors.json"];
+const STANDALONE_FIXTURES: &[&str] = &["float_vectors.json", "pointer_escape.json"];
 
 /// corpus_vectors returns the vector names committed to the shared tree, having
 /// first asserted that every name carries BOTH halves of its pair and that every
