@@ -231,12 +231,13 @@ func (t *LinterInput) UnmarshalJSON(data []byte) error {
 
 // UnmarshalJSONStrict decodes LinterInput exactly as UnmarshalJSON does, except
 // that a top-level key this shape does not declare is refused rather than
-// skipped, naming the offending key. It is the entry point for a payload
-// whose identity is carried by the keys it holds, where skipping an unknown
-// key would yield an empty value indistinguishable from a real one. The
-// check reads the object's own keys and does not descend.
+// skipped, and so is an object missing a key the shape requires, each naming
+// the key. It is the entry point for a payload whose identity is carried by
+// the keys it holds, where skipping an unknown key or defaulting an absent one
+// would yield an empty value indistinguishable from a real one. The check
+// reads the object's own keys and does not descend.
 func (t *LinterInput) UnmarshalJSONStrict(data []byte) error {
-	if err := refuseUndeclaredJSONKeys(data, "rule_id", "entity_kind", "proposed", "previous", "implemented_component", "release", "components", "source_path", "policies"); err != nil {
+	if err := checkJSONKeySet(data, []string{"rule_id", "entity_kind", "proposed", "previous", "implemented_component", "release", "components", "source_path", "policies"}, []string{"rule_id", "entity_kind", "proposed"}); err != nil {
 		return err
 	}
 	return t.UnmarshalJSON(data)
@@ -331,12 +332,13 @@ func (t *LinterOutput) UnmarshalJSON(data []byte) error {
 
 // UnmarshalJSONStrict decodes LinterOutput exactly as UnmarshalJSON does, except
 // that a top-level key this shape does not declare is refused rather than
-// skipped, naming the offending key. It is the entry point for a payload
-// whose identity is carried by the keys it holds, where skipping an unknown
-// key would yield an empty value indistinguishable from a real one. The
-// check reads the object's own keys and does not descend.
+// skipped, and so is an object missing a key the shape requires, each naming
+// the key. It is the entry point for a payload whose identity is carried by
+// the keys it holds, where skipping an unknown key or defaulting an absent one
+// would yield an empty value indistinguishable from a real one. The check
+// reads the object's own keys and does not descend.
 func (t *LinterOutput) UnmarshalJSONStrict(data []byte) error {
-	if err := refuseUndeclaredJSONKeys(data, "findings", "error"); err != nil {
+	if err := checkJSONKeySet(data, []string{"findings", "error"}, []string{"findings"}); err != nil {
 		return err
 	}
 	return t.UnmarshalJSON(data)
@@ -524,12 +526,13 @@ func (t *Policies) UnmarshalJSON(data []byte) error {
 
 // UnmarshalJSONStrict decodes Policies exactly as UnmarshalJSON does, except
 // that a top-level key this shape does not declare is refused rather than
-// skipped, naming the offending key. It is the entry point for a payload
-// whose identity is carried by the keys it holds, where skipping an unknown
-// key would yield an empty value indistinguishable from a real one. The
-// check reads the object's own keys and does not descend.
+// skipped, and so is an object missing a key the shape requires, each naming
+// the key. It is the entry point for a payload whose identity is carried by
+// the keys it holds, where skipping an unknown key or defaulting an absent one
+// would yield an empty value indistinguishable from a real one. The check
+// reads the object's own keys and does not descend.
 func (t *Policies) UnmarshalJSONStrict(data []byte) error {
-	if err := refuseUndeclaredJSONKeys(data, "allow_dynamic_refs", "allow_id_overrides", "allow_direct_x_aggrega_extensions", "allow_aggrega_ai_prefix", "allow_nonstandard_names", "allow_category_mismatches", "allow_undeclared_recipe_provides", "allow_connection_credential_mismatches"); err != nil {
+	if err := checkJSONKeySet(data, []string{"allow_dynamic_refs", "allow_id_overrides", "allow_direct_x_aggrega_extensions", "allow_aggrega_ai_prefix", "allow_nonstandard_names", "allow_category_mismatches", "allow_undeclared_recipe_provides", "allow_connection_credential_mismatches"}, nil); err != nil {
 		return err
 	}
 	return t.UnmarshalJSON(data)
@@ -701,12 +704,13 @@ func (t *LinterInput) decodeCBOR(dec *cborDec) error {
 
 // DecodeCBORStrict decodes LinterInput exactly as DecodeCBOR does, except
 // that a top-level key this shape does not declare is refused rather than
-// skipped, naming the offending key. It is the entry point for a payload
-// whose identity is carried by the keys it holds, where skipping an unknown
-// key would yield an empty value indistinguishable from a real one. The
-// check reads the map's own keys and does not descend.
+// skipped, and so is a map missing a key the shape requires, each naming the
+// key. It is the entry point for a payload whose identity is carried by the
+// keys it holds, where skipping an unknown key or defaulting an absent one
+// would yield an empty value indistinguishable from a real one. The check
+// reads the map's own keys and does not descend.
 func (t *LinterInput) DecodeCBORStrict(data []byte) error {
-	if err := refuseUndeclaredCBORKeys(data, "rule_id", "entity_kind", "proposed", "previous", "implemented_component", "release", "components", "source_path", "policies"); err != nil {
+	if err := checkCBORKeySet(data, []string{"rule_id", "entity_kind", "proposed", "previous", "implemented_component", "release", "components", "source_path", "policies"}, []string{"rule_id", "entity_kind", "proposed"}); err != nil {
 		return err
 	}
 	return t.DecodeCBOR(data)
@@ -794,12 +798,13 @@ func (t *LinterOutput) decodeCBOR(dec *cborDec) error {
 
 // DecodeCBORStrict decodes LinterOutput exactly as DecodeCBOR does, except
 // that a top-level key this shape does not declare is refused rather than
-// skipped, naming the offending key. It is the entry point for a payload
-// whose identity is carried by the keys it holds, where skipping an unknown
-// key would yield an empty value indistinguishable from a real one. The
-// check reads the map's own keys and does not descend.
+// skipped, and so is a map missing a key the shape requires, each naming the
+// key. It is the entry point for a payload whose identity is carried by the
+// keys it holds, where skipping an unknown key or defaulting an absent one
+// would yield an empty value indistinguishable from a real one. The check
+// reads the map's own keys and does not descend.
 func (t *LinterOutput) DecodeCBORStrict(data []byte) error {
-	if err := refuseUndeclaredCBORKeys(data, "findings", "error"); err != nil {
+	if err := checkCBORKeySet(data, []string{"findings", "error"}, []string{"findings"}); err != nil {
 		return err
 	}
 	return t.DecodeCBOR(data)
@@ -953,12 +958,13 @@ func (t *Policies) decodeCBOR(dec *cborDec) error {
 
 // DecodeCBORStrict decodes Policies exactly as DecodeCBOR does, except
 // that a top-level key this shape does not declare is refused rather than
-// skipped, naming the offending key. It is the entry point for a payload
-// whose identity is carried by the keys it holds, where skipping an unknown
-// key would yield an empty value indistinguishable from a real one. The
-// check reads the map's own keys and does not descend.
+// skipped, and so is a map missing a key the shape requires, each naming the
+// key. It is the entry point for a payload whose identity is carried by the
+// keys it holds, where skipping an unknown key or defaulting an absent one
+// would yield an empty value indistinguishable from a real one. The check
+// reads the map's own keys and does not descend.
 func (t *Policies) DecodeCBORStrict(data []byte) error {
-	if err := refuseUndeclaredCBORKeys(data, "allow_dynamic_refs", "allow_id_overrides", "allow_direct_x_aggrega_extensions", "allow_aggrega_ai_prefix", "allow_nonstandard_names", "allow_category_mismatches", "allow_undeclared_recipe_provides", "allow_connection_credential_mismatches"); err != nil {
+	if err := checkCBORKeySet(data, []string{"allow_dynamic_refs", "allow_id_overrides", "allow_direct_x_aggrega_extensions", "allow_aggrega_ai_prefix", "allow_nonstandard_names", "allow_category_mismatches", "allow_undeclared_recipe_provides", "allow_connection_credential_mismatches"}, nil); err != nil {
 		return err
 	}
 	return t.DecodeCBOR(data)

@@ -102,12 +102,13 @@ func (t *CLIRunInput) UnmarshalJSON(data []byte) error {
 
 // UnmarshalJSONStrict decodes CLIRunInput exactly as UnmarshalJSON does, except
 // that a top-level key this shape does not declare is refused rather than
-// skipped, naming the offending key. It is the entry point for a payload
-// whose identity is carried by the keys it holds, where skipping an unknown
-// key would yield an empty value indistinguishable from a real one. The
-// check reads the object's own keys and does not descend.
+// skipped, and so is an object missing a key the shape requires, each naming
+// the key. It is the entry point for a payload whose identity is carried by
+// the keys it holds, where skipping an unknown key or defaulting an absent one
+// would yield an empty value indistinguishable from a real one. The check
+// reads the object's own keys and does not descend.
 func (t *CLIRunInput) UnmarshalJSONStrict(data []byte) error {
-	if err := refuseUndeclaredJSONKeys(data, "command", "args"); err != nil {
+	if err := checkJSONKeySet(data, []string{"command", "args"}, []string{"command", "args"}); err != nil {
 		return err
 	}
 	return t.UnmarshalJSON(data)
@@ -189,12 +190,13 @@ func (t *CLIRunInput) decodeCBOR(dec *cborDec) error {
 
 // DecodeCBORStrict decodes CLIRunInput exactly as DecodeCBOR does, except
 // that a top-level key this shape does not declare is refused rather than
-// skipped, naming the offending key. It is the entry point for a payload
-// whose identity is carried by the keys it holds, where skipping an unknown
-// key would yield an empty value indistinguishable from a real one. The
-// check reads the map's own keys and does not descend.
+// skipped, and so is a map missing a key the shape requires, each naming the
+// key. It is the entry point for a payload whose identity is carried by the
+// keys it holds, where skipping an unknown key or defaulting an absent one
+// would yield an empty value indistinguishable from a real one. The check
+// reads the map's own keys and does not descend.
 func (t *CLIRunInput) DecodeCBORStrict(data []byte) error {
-	if err := refuseUndeclaredCBORKeys(data, "command", "args"); err != nil {
+	if err := checkCBORKeySet(data, []string{"command", "args"}, []string{"command", "args"}); err != nil {
 		return err
 	}
 	return t.DecodeCBOR(data)

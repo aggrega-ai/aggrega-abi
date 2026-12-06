@@ -220,12 +220,13 @@ func (t *Diagnostic) UnmarshalJSON(data []byte) error {
 
 // UnmarshalJSONStrict decodes Diagnostic exactly as UnmarshalJSON does, except
 // that a top-level key this shape does not declare is refused rather than
-// skipped, naming the offending key. It is the entry point for a payload
-// whose identity is carried by the keys it holds, where skipping an unknown
-// key would yield an empty value indistinguishable from a real one. The
-// check reads the object's own keys and does not descend.
+// skipped, and so is an object missing a key the shape requires, each naming
+// the key. It is the entry point for a payload whose identity is carried by
+// the keys it holds, where skipping an unknown key or defaulting an absent one
+// would yield an empty value indistinguishable from a real one. The check
+// reads the object's own keys and does not descend.
 func (t *Diagnostic) UnmarshalJSONStrict(data []byte) error {
-	if err := refuseUndeclaredJSONKeys(data, "severity", "message", "code", "rule_id", "classification", "source_ref", "location", "suggest"); err != nil {
+	if err := checkJSONKeySet(data, []string{"severity", "message", "code", "rule_id", "classification", "source_ref", "location", "suggest"}, []string{"severity", "message"}); err != nil {
 		return err
 	}
 	return t.UnmarshalJSON(data)
@@ -361,12 +362,13 @@ func (t *Location) UnmarshalJSON(data []byte) error {
 
 // UnmarshalJSONStrict decodes Location exactly as UnmarshalJSON does, except
 // that a top-level key this shape does not declare is refused rather than
-// skipped, naming the offending key. It is the entry point for a payload
-// whose identity is carried by the keys it holds, where skipping an unknown
-// key would yield an empty value indistinguishable from a real one. The
-// check reads the object's own keys and does not descend.
+// skipped, and so is an object missing a key the shape requires, each naming
+// the key. It is the entry point for a payload whose identity is carried by
+// the keys it holds, where skipping an unknown key or defaulting an absent one
+// would yield an empty value indistinguishable from a real one. The check
+// reads the object's own keys and does not descend.
 func (t *Location) UnmarshalJSONStrict(data []byte) error {
-	if err := refuseUndeclaredJSONKeys(data, "span", "key_path", "uri", "line", "kind", "instance"); err != nil {
+	if err := checkJSONKeySet(data, []string{"span", "key_path", "uri", "line", "kind", "instance"}, nil); err != nil {
 		return err
 	}
 	return t.UnmarshalJSON(data)
@@ -482,12 +484,13 @@ func (t *Span) UnmarshalJSON(data []byte) error {
 
 // UnmarshalJSONStrict decodes Span exactly as UnmarshalJSON does, except
 // that a top-level key this shape does not declare is refused rather than
-// skipped, naming the offending key. It is the entry point for a payload
-// whose identity is carried by the keys it holds, where skipping an unknown
-// key would yield an empty value indistinguishable from a real one. The
-// check reads the object's own keys and does not descend.
+// skipped, and so is an object missing a key the shape requires, each naming
+// the key. It is the entry point for a payload whose identity is carried by
+// the keys it holds, where skipping an unknown key or defaulting an absent one
+// would yield an empty value indistinguishable from a real one. The check
+// reads the object's own keys and does not descend.
 func (t *Span) UnmarshalJSONStrict(data []byte) error {
-	if err := refuseUndeclaredJSONKeys(data, "start_offset", "end_offset", "start_line", "start_column", "end_line", "end_column"); err != nil {
+	if err := checkJSONKeySet(data, []string{"start_offset", "end_offset", "start_line", "start_column", "end_line", "end_column"}, []string{"start_offset", "end_offset", "start_line", "start_column", "end_line", "end_column"}); err != nil {
 		return err
 	}
 	return t.UnmarshalJSON(data)
@@ -638,12 +641,13 @@ func (t *Diagnostic) decodeCBOR(dec *cborDec) error {
 
 // DecodeCBORStrict decodes Diagnostic exactly as DecodeCBOR does, except
 // that a top-level key this shape does not declare is refused rather than
-// skipped, naming the offending key. It is the entry point for a payload
-// whose identity is carried by the keys it holds, where skipping an unknown
-// key would yield an empty value indistinguishable from a real one. The
-// check reads the map's own keys and does not descend.
+// skipped, and so is a map missing a key the shape requires, each naming the
+// key. It is the entry point for a payload whose identity is carried by the
+// keys it holds, where skipping an unknown key or defaulting an absent one
+// would yield an empty value indistinguishable from a real one. The check
+// reads the map's own keys and does not descend.
 func (t *Diagnostic) DecodeCBORStrict(data []byte) error {
-	if err := refuseUndeclaredCBORKeys(data, "severity", "message", "code", "rule_id", "classification", "source_ref", "location", "suggest"); err != nil {
+	if err := checkCBORKeySet(data, []string{"severity", "message", "code", "rule_id", "classification", "source_ref", "location", "suggest"}, []string{"severity", "message"}); err != nil {
 		return err
 	}
 	return t.DecodeCBOR(data)
@@ -778,12 +782,13 @@ func (t *Location) decodeCBOR(dec *cborDec) error {
 
 // DecodeCBORStrict decodes Location exactly as DecodeCBOR does, except
 // that a top-level key this shape does not declare is refused rather than
-// skipped, naming the offending key. It is the entry point for a payload
-// whose identity is carried by the keys it holds, where skipping an unknown
-// key would yield an empty value indistinguishable from a real one. The
-// check reads the map's own keys and does not descend.
+// skipped, and so is a map missing a key the shape requires, each naming the
+// key. It is the entry point for a payload whose identity is carried by the
+// keys it holds, where skipping an unknown key or defaulting an absent one
+// would yield an empty value indistinguishable from a real one. The check
+// reads the map's own keys and does not descend.
 func (t *Location) DecodeCBORStrict(data []byte) error {
-	if err := refuseUndeclaredCBORKeys(data, "span", "key_path", "uri", "line", "kind", "instance"); err != nil {
+	if err := checkCBORKeySet(data, []string{"span", "key_path", "uri", "line", "kind", "instance"}, nil); err != nil {
 		return err
 	}
 	return t.DecodeCBOR(data)
@@ -881,12 +886,13 @@ func (t *Span) decodeCBOR(dec *cborDec) error {
 
 // DecodeCBORStrict decodes Span exactly as DecodeCBOR does, except
 // that a top-level key this shape does not declare is refused rather than
-// skipped, naming the offending key. It is the entry point for a payload
-// whose identity is carried by the keys it holds, where skipping an unknown
-// key would yield an empty value indistinguishable from a real one. The
-// check reads the map's own keys and does not descend.
+// skipped, and so is a map missing a key the shape requires, each naming the
+// key. It is the entry point for a payload whose identity is carried by the
+// keys it holds, where skipping an unknown key or defaulting an absent one
+// would yield an empty value indistinguishable from a real one. The check
+// reads the map's own keys and does not descend.
 func (t *Span) DecodeCBORStrict(data []byte) error {
-	if err := refuseUndeclaredCBORKeys(data, "start_offset", "end_offset", "start_line", "start_column", "end_line", "end_column"); err != nil {
+	if err := checkCBORKeySet(data, []string{"start_offset", "end_offset", "start_line", "start_column", "end_line", "end_column"}, []string{"start_offset", "end_offset", "start_line", "start_column", "end_line", "end_column"}); err != nil {
 		return err
 	}
 	return t.DecodeCBOR(data)
