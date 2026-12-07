@@ -181,6 +181,9 @@ cbor_case!(mutator_input, aggrega_abi::MutatorInput, "MutatorInput");
 cbor_case!(mutator_output, aggrega_abi::MutatorOutput, "MutatorOutput");
 cbor_case!(linter_input, aggrega_abi::LinterInput, "LinterInput");
 cbor_case!(linter_output, aggrega_abi::LinterOutput, "LinterOutput");
+// A diagnostic message of 404 UTF-8 bytes, 201 characters and 202 UTF-16 units: the text
+// head is the two-byte form only when the length counts UTF-8 bytes.
+cbor_vector!(linter_output_long_text, aggrega_abi::LinterOutput, "LinterOutputLongText");
 // A second vector for LinterInput, so cbor_vector rather than cbor_case: the trait
 // binding for this type is declared by the vector above. This one carries the
 // input of a rule that reads a whole Release, with the Release and the Component

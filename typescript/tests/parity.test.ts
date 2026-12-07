@@ -108,6 +108,9 @@ const vectors: Array<[string, string]> = [
   // that the re-serialisation keeps the order it was given.
   ["LinterInputRelease", "LinterInput"],
   ["LinterOutput", "LinterOutput"],
+  // A diagnostic message of 404 UTF-8 bytes, 201 characters and 202 UTF-16 units: the
+  // text head is the two-byte form only when the length counts UTF-8 bytes.
+  ["LinterOutputLongText", "LinterOutput"],
   ["IRGraph", "IRGraph"],
   ["PolicyInput", "PolicyInput"],
   ["PolicyOutput", "PolicyOutput"],

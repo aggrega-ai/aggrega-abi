@@ -145,6 +145,15 @@ func TestSocketParity_LinterOutput(t *testing.T) {
 	roundTripBothGolden[abi.LinterOutput](t, "LinterOutput")
 }
 
+// TestSocketParity_LinterOutputLongText pins a diagnostic message whose UTF-8 length
+// needs the two-byte text head: 200 two-byte characters around one four-byte
+// character, so the byte length (404) differs from the character count (201) and
+// from the UTF-16 length (202), and only the byte length is past 255.
+func TestSocketParity_LinterOutputLongText(t *testing.T) {
+	t.Parallel()
+	roundTripBothGolden[abi.LinterOutput](t, "LinterOutputLongText")
+}
+
 // TestSocketParity_LinterInputRelease pins the input of a rule that reads a whole
 // Release, with both of its fields POPULATED: the Release and the Component map.
 // Both are omitted when empty, so the vector above carries the same bytes whether
