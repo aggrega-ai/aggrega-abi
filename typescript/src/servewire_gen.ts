@@ -1190,7 +1190,7 @@ export interface CatalogEntity {
   apiVersion: string;
   // What the document says the entity is for.
   description: string;
-  // The labels the document declares.
+  // The labels the document declares, always as an object: empty when the document declares none, and never null.
   labels: Record<string, string> | null;
   // The document declaring it, as a path relative to the workspace root.
   file: string;
@@ -2041,7 +2041,7 @@ export interface CompletionResult {
 
 // Every entity the workspace index holds, and the links leading out of the workspace, to directories and to files, that were not read for it.
 export interface CatalogIndexResult {
-  // Each entity.
+  // Each entity, always as an array: empty when the index holds none, and never null.
   entities: CatalogEntity[] | null;
   // Each link under the workspace root that leads to a directory outside it, named relative to the root where the link itself sits, in the order the workspace is searched. No directory outside the root is searched, so no document behind one of these links is among entities as the workspace's own, and a client listing entities can say why. Not named: a link to a directory inside the root, which is searched, or left out, where it actually sits; a link wherever a directory would be left out, whether by where it sits, by its name or by a .gitignore; a link that cannot be resolved, because it leads nowhere or round a loop; and, in an answer given in a Release's terms, a link under a catalog directory only other Releases read. Empty when the workspace holds none.
   unreadLinkedDirs: string[];
