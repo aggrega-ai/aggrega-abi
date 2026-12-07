@@ -151,7 +151,7 @@ pub struct CatalogMetadata {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct IRNode {
-    /// Optional developer-authored documentation describing this component instance's role in the application. Carried through from the Aggregate for rendering and for lint diagnostics.
+    /// Optional developer-authored documentation describing this component instance's role in the Aggregate. Carried through from the Aggregate for rendering and for lint diagnostics.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub description: String,
     /// The entity's duck-typing and ontology labels.
@@ -214,13 +214,13 @@ pub struct IREdge {
     pub alias: String,
     /// Where the socket came from: declared when the catalog entity that owns the socket lists it in usesSchema (the consuming Component, or the originating Feature for a Feature-authored edge), ad-hoc when the Aggregate author named a socket the catalog did not declare. This is a third axis, independent of edge authorship: it says where the socket came from, not who drew the edge, so a Release-authored edge into a declared socket and an Aggregate-authored edge into an ad-hoc socket differ on the two axes independently. A declared socket carries its usesSchema entry, including the selector that constrains which targets the edge may reach; an ad-hoc socket has no catalog entry and therefore no selector, so what the edge may carry is bounded by the target's declared provides alone. Always present, so a consumer never has to read an absent value as declared, and a policy can require every edge to be declared. Distinct from an attachment's binding marker, which answers the same shape of question about a different subject.
     pub socket_declaration: String,
-    /// If this edge was autonomously declared by a Feature (including credential Features labeled feature.aggrega.ai/kind: secret), this identifies the Feature type URI. Allows Wasm plugins to isolate their own topology.
+    /// If this edge was autonomously declared by a Feature (including credential Features labeled feature.aggrega.ai/kind: secret), this identifies the Feature type URI; an attachment that a Release entry configures records the type the attachment carries once the Aggregate's and the Release's entries are merged, so a Release entry that writes no type records the type it inherits from the Aggregate's attachment. Allows Wasm plugins to isolate their own topology.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub origin_feature: String,
     /// The per-attachment instance name of the Feature that declared this edge. Locates a boundary-scope FeatureRecipe's resolved provides by instance, disambiguating two attachments of the same Feature type on one boundary.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub origin_feature_instance: String,
-    /// True when this edge was created by a Release wiring a declared-but-unbound socket to an existing component. Marks edge AUTHORSHIP, not configuration: a developer-declared edge that a Release merely supplied infra for stays Aggregate-origin (origin_release unset; its Release infra appears in the edge's infra map). origin_feature set => Feature-origin; origin_release true => Release-origin; neither => Aggregate-origin.
+    /// True when this edge was created by a Release wiring a declared-but-unbound socket to an existing component. Marks edge AUTHORSHIP, not configuration: a developer-declared edge that a Release merely supplied infra for stays Aggregate-origin (origin_release unset; its Release infra appears in the edge's infra map). origin_feature or origin_feature_instance set (an edge an attachment draws) => Feature-origin; origin_release true => Release-origin; neither => Aggregate-origin.
     #[serde(default, skip_serializing_if = "is_default")]
     pub origin_release: bool,
     /// Resolved per-connection developer values for this edge (from the Aggregate edge), validated at resolution against the valueSchema declared by the source socket (the socket on the consuming component, which is the edge's source) and projected into the consuming node's render context at .context.uses.<alias>.values. Keys the author omitted are filled from the socket's declared defaults; an authored value wins.
