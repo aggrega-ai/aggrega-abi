@@ -234,6 +234,8 @@ export interface Diagnostic {
   suggest?: string;
   // The path through the document to the key the finding is about.
   keyPath?: string;
+  // The plugin URI of the linter attachment that raised a publishing-conventions finding. Present only when more than one linter attachment ran, which is when a reader needs it to tell one attachment's finding from another's; absent on every other diagnostic.
+  origin?: string;
   // What produced the finding.
   source: string;
   // The line one past the end of the token the finding is about, so a client can render the whole token rather than a single character. Absent for a token spanning several lines.
@@ -2667,6 +2669,7 @@ export function encodeDiagnostic(v: Diagnostic): string {
   if (v.classification !== undefined && v.classification !== "") parts.push(`${jstr("classification")}:${jstr(v.classification)}`);
   if (v.suggest !== undefined && v.suggest !== "") parts.push(`${jstr("suggest")}:${jstr(v.suggest)}`);
   if (v.keyPath !== undefined && v.keyPath !== "") parts.push(`${jstr("keyPath")}:${jstr(v.keyPath)}`);
+  if (v.origin !== undefined && v.origin !== "") parts.push(`${jstr("origin")}:${jstr(v.origin)}`);
   parts.push(`${jstr("source")}:${jstr(v.source)}`);
   if (v.end_line !== undefined && v.end_line !== 0) parts.push(`${jstr("end_line")}:${String(v.end_line)}`);
   if (v.end_column !== undefined && v.end_column !== 0) parts.push(`${jstr("end_column")}:${String(v.end_column)}`);
