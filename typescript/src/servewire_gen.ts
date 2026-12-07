@@ -365,6 +365,8 @@ export interface BuildPreviewParams {
   workDoneToken?: ProgressToken;
   // The Release to compile, as a path relative to the workspace root.
   release?: string;
+  // The directory the output directory is created inside, as a path relative to the workspace root, read exactly as `aggrega/build` reads it: the answer's `outputDirectory` is the output directory beneath it, so this names the output directory's parent and never the output directory itself. Absent, or empty, names the output directory beneath the workspace root. An absolute path, or one that climbs out of the workspace, is refused as `aggrega/build` refuses it.
+  outputParent?: string;
   // Accepted on the wire and refused by the method: this request writes nothing, so it cannot fill a lockfile and remain what it says it is.
   autoPull?: boolean;
   // The directory to write the payload each governance role hands a plugin attached there into, as a path relative to the workspace root — the files `aggrega build --dry-run --policy-input` writes, by the same names. Sent, they are the one thing this request writes; the output directory and the lockfile are left untouched. The answer's notices say how many were written and name each role written no file for. On a request that fails, the files written are on disk and that account is not in the reply: the error carries the refusal alone. An absolute path, or one that climbs out of the workspace, is refused.
@@ -1688,7 +1690,7 @@ export interface BuildResult {
 
 // What a build would have written, and where. Nothing was written.
 export interface BuildPreviewResult {
-  // The directory a build of the same Release would write the artifacts into: the `outputDirectory` `aggrega/build` answers with when its request names no `outputParent`. Naming it creates nothing, so it need not exist yet.
+  // The directory a build of the same Release would write the artifacts into: the `outputDirectory` `aggrega/build` answers with when its request names the same `outputParent`, or none. Naming it creates nothing, so it need not exist yet.
   outputDirectory?: string;
   // The artifacts writing would have produced, as paths relative to the output directory.
   files: string[] | null;
@@ -2849,6 +2851,7 @@ export function encodeBuildPreviewParams(v: BuildPreviewParams): string {
   parts.push(`${jstr("workspaceRoot")}:${encodeWorkspaceRootSubject(v.workspaceRoot)}`);
   if (v.workDoneToken !== undefined) parts.push(`${jstr("workDoneToken")}:${encodeProgressToken(v.workDoneToken)}`);
   if (v.release !== undefined && v.release !== "") parts.push(`${jstr("release")}:${jstr(v.release)}`);
+  if (v.outputParent !== undefined && v.outputParent !== "") parts.push(`${jstr("outputParent")}:${jstr(v.outputParent)}`);
   if (v.autoPull !== undefined && v.autoPull !== false) parts.push(`${jstr("autoPull")}:${String(v.autoPull)}`);
   if (v.policyInput !== undefined && v.policyInput !== "") parts.push(`${jstr("policyInput")}:${jstr(v.policyInput)}`);
   return `{${parts.join(",")}}`;
