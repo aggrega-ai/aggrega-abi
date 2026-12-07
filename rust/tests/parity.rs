@@ -790,12 +790,10 @@ fn corpus_vectors() -> std::collections::BTreeSet<String> {
     json
 }
 
-/// declarations returns this harness's text with line comments removed, so a
-/// vector name that appears only in prose cannot be mistaken for one that is
-/// wired.
-fn declarations() -> String {
-    SOURCE
-        .lines()
+/// strip_line_comments returns text with each `//` line comment removed, so a
+/// name that appears only in prose cannot be mistaken for one that is wired.
+fn strip_line_comments(text: &str) -> String {
+    text.lines()
         .map(|l| match l.find("//") {
             Some(i) => &l[..i],
             None => l,
@@ -804,22 +802,177 @@ fn declarations() -> String {
         .join("\n")
 }
 
+/// declared_names returns the vector name of every call of the macro `macro_name`
+/// in `text`: the first string literal inside the call's parentheses. A name that
+/// appears only in a comment, or in a string that is no argument of such a call
+/// (an assertion message, say), is not a declaration and is not returned. A call
+/// is `macro_name!(` standing alone, so `cbor_case!` does not match inside
+/// `impl_cbor_case!`.
+fn declared_names(text: &str, macro_name: &str) -> std::collections::BTreeSet<String> {
+    let text = strip_line_comments(text);
+    let needle = format!("{macro_name}!(");
+    let bytes = text.as_bytes();
+    let mut names = std::collections::BTreeSet::new();
+    let mut from = 0;
+    while let Some(rel) = text[from..].find(&needle) {
+        let at = from + rel;
+        let body = at + needle.len();
+        from = body;
+        if at > 0 && (bytes[at - 1].is_ascii_alphanumeric() || bytes[at - 1] == b'_') {
+            continue;
+        }
+        let mut depth = 1;
+        let mut i = body;
+        let mut in_str = false;
+        let mut lit = String::new();
+        let mut first: Option<String> = None;
+        while i < bytes.len() && depth > 0 {
+            let c = bytes[i];
+            if in_str {
+                if c == b'\\' {
+                    i += 1;
+                } else if c == b'"' {
+                    in_str = false;
+                    first.get_or_insert_with(|| lit.clone());
+                } else {
+                    lit.push(c as char);
+                }
+            } else if c == b'"' {
+                in_str = true;
+            } else if c == b'(' {
+                depth += 1;
+            } else if c == b')' {
+                depth -= 1;
+            }
+            i += 1;
+        }
+        if let Some(n) = first {
+            names.insert(n);
+        }
+    }
+    names
+}
+
+/// string_literals returns every string literal of `span`, in order.
+fn string_literals(span: &str) -> Vec<String> {
+    let bytes = span.as_bytes();
+    let mut out = Vec::new();
+    let mut lit = String::new();
+    let mut in_str = false;
+    let mut i = 0;
+    while i < bytes.len() {
+        let c = bytes[i];
+        if in_str {
+            if c == b'\\' {
+                i += 1;
+            } else if c == b'"' {
+                in_str = false;
+                out.push(std::mem::take(&mut lit));
+            } else {
+                lit.push(c as char);
+            }
+        } else if c == b'"' {
+            in_str = true;
+        }
+        i += 1;
+    }
+    out
+}
+
+/// hand_read_names returns the vector names the hand-written tests read: the
+/// literal argument of a `golden_cbor("Name")` call, and every literal of the
+/// list a `for ... in [ ... ] {` loop walks. A name in a comment or in an
+/// assertion message is neither.
+fn hand_read_names(text: &str) -> std::collections::BTreeSet<String> {
+    let text = strip_line_comments(text);
+    let mut names = std::collections::BTreeSet::new();
+    let mut from = 0;
+    while let Some(rel) = text[from..].find("golden_cbor(\"") {
+        let at = from + rel + "golden_cbor(".len();
+        from = at;
+        if let Some(n) = string_literals(&text[at..]).into_iter().next() {
+            names.insert(n);
+        }
+    }
+    for line_start in text.match_indices("for ") {
+        let rest = &text[line_start.0..];
+        let head_end = rest.find('{').unwrap_or(rest.len());
+        let head = &rest[..head_end];
+        if let Some(open) = head.find(" in [") {
+            // The list runs to the bracket that closes the one opened here.
+            let list = &head[open + 4..];
+            let mut depth = 0;
+            let mut end = list.len();
+            for (i, ch) in list.char_indices() {
+                match ch {
+                    '[' => depth += 1,
+                    ']' => {
+                        depth -= 1;
+                        if depth == 0 {
+                            end = i;
+                            break;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            names.extend(string_literals(&list[..end]));
+        }
+    }
+    names
+}
+
+#[test]
+fn declared_names_ignores_comments_and_unrelated_strings() {
+    let text = r#"
+// cbor_case!(in_comment, T, "OnlyInComment");
+fn probe() {
+    assert!(ok, "OnlyInAssertMessage was not read");
+}
+cbor_case!(real_case, T, "RealCase");
+cbor_vector!(real_vector, T, "RealVector");
+impl_cbor_case!(T, "NotACase");
+refused_vector!(real_refused, T, "RealRefused", "duplicate key \"a\"");
+"#;
+    let cases = declared_names(text, "cbor_case");
+    assert_eq!(cases.into_iter().collect::<Vec<_>>(), vec!["RealCase".to_string()]);
+    let vectors = declared_names(text, "cbor_vector");
+    assert_eq!(vectors.into_iter().collect::<Vec<_>>(), vec!["RealVector".to_string()]);
+    let hand = r#"
+// golden_cbor("OnlyInComment");
+fn t() { assert!(ok, "OnlyInAssertMessage"); let w = golden_cbor("ReadByHand"); }
+fn u() { for name in [
+    "InLoop",
+    // "LoopComment",
+    "InLoopToo",
+] { let _ = name; } }
+"#;
+    assert_eq!(
+        hand_read_names(hand).into_iter().collect::<Vec<_>>(),
+        vec!["InLoop".to_string(), "InLoopToo".to_string(), "ReadByHand".to_string()]
+    );
+    let refused = declared_names(text, "refused_vector");
+    assert_eq!(refused.into_iter().collect::<Vec<_>>(), vec!["RealRefused".to_string()]);
+}
+
 #[test]
 fn every_golden_vector_is_exercised() {
     let corpus = corpus_vectors();
-    let declared = declarations();
+    let mut declared = declared_names(SOURCE, "cbor_case");
+    declared.extend(declared_names(SOURCE, "cbor_vector"));
+    declared.extend(hand_read_names(SOURCE));
 
     // Calibration: the census is worthless if the instrument reads nothing, so a
     // pattern that has stopped matching the code fails here rather than reporting
     // a clean sweep over an empty search.
     assert!(
-        declared.contains("cbor_case!"),
+        !declared.is_empty(),
         "found no vector declarations in this harness's own text, so the coverage census certifies nothing"
     );
 
     let missing: Vec<&String> = corpus
         .iter()
-        .filter(|name| !declared.contains(&format!("\"{name}\"")))
+        .filter(|name| !declared.contains(name.as_str()))
         .collect();
     assert!(
         missing.is_empty(),
@@ -851,17 +1004,17 @@ fn refused_corpus() -> std::collections::BTreeSet<String> {
 #[test]
 fn every_refused_vector_is_asserted() {
     let refused = refused_corpus();
-    let declared = declarations();
+    let declared = declared_names(SOURCE, "refused_vector");
 
     // Calibration, as for the pair census above.
     assert!(
-        declared.contains("refused_vector!("),
+        !declared.is_empty(),
         "found no refused-vector declarations in this harness's own text, so the census certifies nothing"
     );
 
     let missing: Vec<&String> = refused
         .iter()
-        .filter(|name| !declared.contains(&format!("\"{name}\"")))
+        .filter(|name| !declared.contains(name.as_str()))
         .collect();
     assert!(
         missing.is_empty(),
