@@ -1684,9 +1684,11 @@ export interface BuildResult {
   dependencyResolution?: DependencyResolutionReport;
 }
 
-// What a build would have written. Nothing was written, so there is no output directory to name.
+// What a build would have written, and where. Nothing was written.
 export interface BuildPreviewResult {
-  // The artifacts writing would have produced.
+  // The directory a build of the same Release would write the artifacts into: the `outputDirectory` `aggrega/build` answers with when its request names no `outputParent`. Naming it creates nothing, so it need not exist yet.
+  outputDirectory?: string;
+  // The artifacts writing would have produced, as paths relative to the output directory.
   files: string[] | null;
   // Anything the compile wants the caller to know that is neither a finding nor a failure.
   notices?: BuildNotice[];
@@ -4308,6 +4310,7 @@ export function decodeBuildResult(data: string): BuildResult {
 
 export function encodeBuildPreviewResult(v: BuildPreviewResult): string {
   const parts: string[] = [];
+  if (v.outputDirectory !== undefined && v.outputDirectory !== "") parts.push(`${jstr("outputDirectory")}:${jstr(v.outputDirectory)}`);
   parts.push(`${jstr("files")}:${v.files === null ? "null" : `[${v.files!.map((e0) => jstr(e0)).join(",")}]`}`);
   if (v.notices !== undefined && v.notices.length > 0) parts.push(`${jstr("notices")}:${`[${v.notices!.map((e0) => encodeBuildNotice(e0)).join(",")}]`}`);
   return `{${parts.join(",")}}`;
