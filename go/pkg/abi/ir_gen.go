@@ -52,9 +52,9 @@ type IRFeatureEntry struct {
 	// ResolvedVersion The exact semantic version resolved during compilation.
 	ResolvedVersion string `json:"resolved_version" yaml:"resolved_version" cbor:"resolved_version"`
 	// Labels The attached Feature's catalog labels, carried verbatim in the order its catalog entity declares them — never filtered, normalised or prefix-stripped, so a consumer reads exactly what the catalog author wrote. The compiler reads none of them. Absent when the Feature declares no labels, and when its type resolves to no catalog entity.
-	Labels OrderedMap[string] `json:"labels,omitempty,omitzero" yaml:"labels,omitempty" cbor:"labels,omitempty"`
+	Labels OrderedMap[string] `json:"labels,omitzero" yaml:"labels,omitempty" cbor:"labels,omitempty"`
 	// CatalogAnnotations The attached Feature's catalog annotations — the metadata.annotations of the Feature entity this attachment names — carried verbatim in the order that entity declares them, never filtered, normalised or prefix-stripped, so a consumer reads exactly what the catalog author wrote, including keys in the author's own namespace. The compiler reads none of them. Distinct from annotation_key and annotation_source, which name and locate the annotation that caused this attachment to exist at all: those two report how the attachment came to be, this one reports the metadata of the entity it names, and an attachment written in a features: block carries these annotations while carrying neither of those. Absent when the Feature declares no annotations, and when its type resolves to no catalog entity.
-	CatalogAnnotations OrderedMap[string] `json:"catalog_annotations,omitempty,omitzero" yaml:"catalog_annotations,omitempty" cbor:"catalog_annotations,omitempty"`
+	CatalogAnnotations OrderedMap[string] `json:"catalog_annotations,omitzero" yaml:"catalog_annotations,omitempty" cbor:"catalog_annotations,omitempty"`
 	// Binding Names the attachment slot this attachment fills, or "free" when it fills no declared slot. A slot is declared in one of two places, and where the attachment was written decides which: an attachment of the node's own attachment block fills a slot the host Component declares in its featuresSchema, and an attachment written on a connection fills a slot the connection's socket declares in that socket's featuresSchema on the host Component. The pairing is by name in both — an attachment fills a slot when the Feature is attached under the slot's name, on the component's block or on the connection — so the value is an exact key from the declared slot set, never anything read out of the attachment's key. A socket's slot set is closed, since an attachment written on a connection under a name its socket does not declare halts the build, so an attachment that carries a connection never reports free. The slot name is carried rather than a bare boolean because which slot was filled is the more useful half of the answer. Empty when the host Component's declared slot set could not be resolved, which is distinct from "free": free is the positive finding that no declared slot carries this name.
 	Binding string `json:"binding,omitempty" yaml:"binding,omitempty" cbor:"binding,omitempty"`
 	// Values Operational configuration payload for the attachment. For a credential, whichever form the author declared — a pointer into a secret store, or the material itself.
@@ -70,9 +70,9 @@ type IRFeatureEntry struct {
 	// AnnotationSource Source location of the annotation declaration as <release-file-path>:<dotted-yaml-key-path>. Absent when origin is explicit.
 	AnnotationSource string `json:"annotation_source,omitempty" yaml:"annotation_source,omitempty" cbor:"annotation_source,omitempty"`
 	// ValuesProvenance Per-leaf origin for the values payload, keyed by dotted leaf path.
-	ValuesProvenance OrderedMap[FieldProvenance] `json:"values_provenance,omitempty,omitzero" yaml:"values_provenance,omitempty" cbor:"values_provenance,omitempty"`
+	ValuesProvenance OrderedMap[FieldProvenance] `json:"values_provenance,omitzero" yaml:"values_provenance,omitempty" cbor:"values_provenance,omitempty"`
 	// InfraProvenance Per-leaf origin for the infra payload, keyed by dotted leaf path.
-	InfraProvenance OrderedMap[FieldProvenance] `json:"infra_provenance,omitempty,omitzero" yaml:"infra_provenance,omitempty" cbor:"infra_provenance,omitempty"`
+	InfraProvenance OrderedMap[FieldProvenance] `json:"infra_provenance,omitzero" yaml:"infra_provenance,omitempty" cbor:"infra_provenance,omitempty"`
 	// Sensitive True when this attachment handles material an author declared sensitive — either the attached Feature declares a sensitive leaf in its values, infra or provides pillar, or the slot the attachment fills declares the material it carries sensitive: the host Component's attachment slot of the same name, or, for an attachment written on a connection, the slot of that name the connection's socket declares. Derived from those declarations over the merged attachment, never from a value's content or a name. Unset when neither declaration is present.
 	Sensitive bool `json:"sensitive,omitempty" yaml:"sensitive,omitempty" cbor:"sensitive,omitempty"`
 	// SensitiveInject The delivery keys of inject whose referenced provides key the attached Feature declares sensitive, in inject's own shape: mechanism, then delivery key, with the referenced provides key as the value. A subset of inject. Absent when the attachment declares no delivery mechanism or references no sensitive provides key.
@@ -132,11 +132,11 @@ type IRNode struct {
 	SynthesizedBoundary bool             `json:"synthesized_boundary,omitempty" yaml:"synthesized_boundary,omitempty" cbor:"synthesized_boundary,omitempty"`
 	CatalogMetadata     *CatalogMetadata `json:"catalog_metadata,omitempty" yaml:"catalog_metadata,omitempty" cbor:"catalog_metadata,omitempty"`
 	// CatalogAnnotations Immutable, intrinsic component characteristics authored by the Platform Architect in Domain 2.
-	CatalogAnnotations OrderedMap[string] `json:"catalog_annotations,omitempty,omitzero" yaml:"catalog_annotations,omitempty" cbor:"catalog_annotations,omitempty"`
+	CatalogAnnotations OrderedMap[string] `json:"catalog_annotations,omitzero" yaml:"catalog_annotations,omitempty" cbor:"catalog_annotations,omitempty"`
 	// ReleaseAnnotations Physical topology strings and Ops realities cascading from boundaries in the Release.
-	ReleaseAnnotations OrderedMap[string] `json:"release_annotations,omitempty,omitzero" yaml:"release_annotations,omitempty" cbor:"release_annotations,omitempty"`
+	ReleaseAnnotations OrderedMap[string] `json:"release_annotations,omitzero" yaml:"release_annotations,omitempty" cbor:"release_annotations,omitempty"`
 	// AggregateAnnotations Cognitive metadata, developer intent, and FinOps cascading from subsystems in the Aggregate.
-	AggregateAnnotations OrderedMap[string] `json:"aggregate_annotations,omitempty,omitzero" yaml:"aggregate_annotations,omitempty" cbor:"aggregate_annotations,omitempty"`
+	AggregateAnnotations OrderedMap[string] `json:"aggregate_annotations,omitzero" yaml:"aggregate_annotations,omitempty" cbor:"aggregate_annotations,omitempty"`
 	// SelfInject Component-level self-inject block carried from the Aggregate; the agnostic injection routing the node declares for itself. Opaque at this schema layer; a policy plugin that reads it parses the bytes.
 	SelfInject json.RawMessage `json:"self_inject,omitempty" yaml:"self_inject,omitempty" cbor:"self_inject,omitempty"`
 	// SourceFile Workspace-relative path of the Aggregate file where this node was authored. Root-tier nodes carry the root Aggregate's path; sub-aggregate nodes carry the imported Aggregate's file path. The path is relative to the workspace root (the directory containing .aggrega-config.yaml), so the graph is byte-identical on machines whose workspaces sit at different absolute paths. Consumers that filter diagnostics per file resolve the field against the same workspace root before comparison. Absent when the graph was built without a workspace root.
@@ -207,7 +207,7 @@ type IRSpec struct {
 	// FeatureValuesMapping Normalized map of Node IDs to their attached Feature configurations. One bucket carries every attachment on a node whatever it produces — operational Features, credential Features, identity Features — keyed by the instance name the author gave each attachment. An attachment written on one of the node's connections is keyed by its qualified name, the connection's alias and the slot joined by a dot, and names its connection in its own connection field.
 	FeatureValuesMapping OrderedMap[OrderedMap[IRFeatureEntry]] `json:"feature_values_mapping" yaml:"feature_values_mapping" cbor:"feature_values_mapping"`
 	// BoundaryFeatures Each boundary's Feature attachments, keyed by boundary path then by instance name. Present only when the graph has boundary-level Feature attachments.
-	BoundaryFeatures OrderedMap[OrderedMap[IRBoundaryFeature]] `json:"boundary_features,omitempty,omitzero" yaml:"boundary_features,omitempty" cbor:"boundary_features,omitempty"`
+	BoundaryFeatures OrderedMap[OrderedMap[IRBoundaryFeature]] `json:"boundary_features,omitzero" yaml:"boundary_features,omitempty" cbor:"boundary_features,omitempty"`
 	Provenance       IRProvenance                              `json:"provenance" yaml:"provenance" cbor:"provenance"`
 }
 
