@@ -210,6 +210,33 @@ func TestSocketParity_AnnotationTransformInput(t *testing.T) {
 	roundTripBothGolden[abi.AnnotationTransformInput](t, "AnnotationTransformInput")
 }
 
+// TestSocketParity_EmptyRequiredLists pins an input whose two required lists are
+// both empty. An empty required list crosses as an empty list on both wires,
+// never as a null, which a decoder reading the field as a list cannot take; and
+// the value a producer builds holding nothing, its lists nil, writes exactly the
+// committed bytes.
+func TestSocketParity_EmptyRequiredLists(t *testing.T) {
+	t.Parallel()
+	roundTripBothGolden[abi.AnnotationTransformInput](t, "EmptyRequiredListsAnnotationTransformInput")
+	const name = "EmptyRequiredListsAnnotationTransformInput"
+
+	var empty abi.AnnotationTransformInput
+	gotJSON, err := json.Marshal(empty)
+	if err != nil {
+		t.Fatalf("marshal the empty value: %v", err)
+	}
+	if want := readGolden(t, name+".golden.json"); !bytes.Equal(gotJSON, want) {
+		t.Errorf("the empty value's JSON wire is %s, want the committed %s", gotJSON, want)
+	}
+	gotCBOR, err := empty.EncodeCBOR()
+	if err != nil {
+		t.Fatalf("encode the empty value: %v", err)
+	}
+	if want := readGoldenHex(t, name+".cbor.hex"); hex.EncodeToString(gotCBOR) != want {
+		t.Errorf("the empty value's CBOR wire is %x, want the committed %s", gotCBOR, want)
+	}
+}
+
 func TestSocketParity_AnnotationTransformOutput(t *testing.T) {
 	t.Parallel()
 	roundTripBothGolden[abi.AnnotationTransformOutput](t, "AnnotationTransformOutput")

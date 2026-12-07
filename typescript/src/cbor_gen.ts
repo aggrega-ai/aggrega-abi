@@ -213,6 +213,20 @@ export function duplicateKeyError(k: string): Error {
   return new Error("cbor: duplicate key " + JSON.stringify(k));
 }
 
+// requireKeys refuses a decoded object that leaves out a key its shape requires,
+// naming the first such key in the order given. A key counts as carried whatever
+// its value, so an empty list or a null passes; a value that is not an object
+// carries none. Both encodings' decoders call it, so a payload missing a key is
+// refused in one sentence whichever encoding carried it, the sentence the Go
+// binding refuses it with.
+export function requireKeys(o: unknown, keys: readonly string[]): void {
+  for (const k of keys) {
+    if (o === null || typeof o !== "object" || !Object.prototype.hasOwnProperty.call(o, k)) {
+      throw new Error("abi: missing required field " + JSON.stringify(k));
+    }
+  }
+}
+
 function b64Val(c: number): number {
   if (c >= 65 && c <= 90) return c - 65;
   if (c >= 97 && c <= 122) return c - 97 + 26;

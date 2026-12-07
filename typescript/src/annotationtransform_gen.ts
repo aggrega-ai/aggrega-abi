@@ -9,7 +9,7 @@
 import { readJSONMembers, readOrderedObject, readJSONArray, writeOrderedObject } from "./orderedmap_gen.ts";
 import {
   writeHead, writeInt, writeText, writeBytes, writeBool, writeFloat,
-  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec, duplicateKeyError,
+  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec, duplicateKeyError, requireKeys,
 } from "./cbor_gen.ts";
 
 function jstr(s: string): string {
@@ -92,7 +92,13 @@ export function decodeAnnotationTransformInput(data: string): AnnotationTransfor
       case "settings": o["settings"] = JSON.parse(raw); break;
     }
   });
+  checkKeysAnnotationTransformInput(o);
   return o as AnnotationTransformInput;
+}
+
+function checkKeysAnnotationTransformInput(o: any): void {
+  requireKeys(o, ["targets", "binding_keys"]);
+  if (Array.isArray(o["sources"])) for (const e0 of o["sources"]) { if (e0 != null) checkKeysAnnotationSource(e0); }
 }
 
 export function encodeAnnotationTransformOutput(v: AnnotationTransformOutput): string {
@@ -103,7 +109,14 @@ export function encodeAnnotationTransformOutput(v: AnnotationTransformOutput): s
 }
 
 export function decodeAnnotationTransformOutput(data: string): AnnotationTransformOutput {
-  return JSON.parse(data) as AnnotationTransformOutput;
+  const o: any = JSON.parse(data);
+  checkKeysAnnotationTransformOutput(o);
+  return o as AnnotationTransformOutput;
+}
+
+function checkKeysAnnotationTransformOutput(o: any): void {
+  requireKeys(o, ["injections"]);
+  if (Array.isArray(o["injections"])) for (const e0 of o["injections"]) { if (e0 != null) checkKeysAnnotationInjection(e0); }
 }
 
 export function encodeAnnotationTarget(v: AnnotationTarget): string {
@@ -123,7 +136,12 @@ export function decodeAnnotationTarget(data: string): AnnotationTarget {
       case "annotations": o["annotations"] = readOrderedObject(raw, (r0) => JSON.parse(r0)); break;
     }
   });
+  checkKeysAnnotationTarget(o);
   return o as AnnotationTarget;
+}
+
+function checkKeysAnnotationTarget(o: any): void {
+  requireKeys(o, ["boundary_path", "component_name", "annotations"]);
 }
 
 export function encodeAnnotationInjection(v: AnnotationInjection): string {
@@ -136,7 +154,13 @@ export function encodeAnnotationInjection(v: AnnotationInjection): string {
 }
 
 export function decodeAnnotationInjection(data: string): AnnotationInjection {
-  return JSON.parse(data) as AnnotationInjection;
+  const o: any = JSON.parse(data);
+  checkKeysAnnotationInjection(o);
+  return o as AnnotationInjection;
+}
+
+function checkKeysAnnotationInjection(o: any): void {
+  requireKeys(o, ["boundary_path", "component_name", "annotation_key", "annotation_value"]);
 }
 
 export function encodeAnnotationSource(v: AnnotationSource): string {
@@ -147,7 +171,13 @@ export function encodeAnnotationSource(v: AnnotationSource): string {
 }
 
 export function decodeAnnotationSource(data: string): AnnotationSource {
-  return JSON.parse(data) as AnnotationSource;
+  const o: any = JSON.parse(data);
+  checkKeysAnnotationSource(o);
+  return o as AnnotationSource;
+}
+
+function checkKeysAnnotationSource(o: any): void {
+  requireKeys(o, ["path", "content"]);
 }
 
 export function encodeCBORAnnotationTransformInput(v: AnnotationTransformInput): Uint8Array {
@@ -211,6 +241,7 @@ export function decodeCBORAnnotationTransformInputFrom(dec: CborDec): Annotation
       default: dec.skip();
     }
   }
+  requireKeys(o, ["targets", "binding_keys"]);
   return o as AnnotationTransformInput;
 }
 
@@ -254,6 +285,7 @@ export function decodeCBORAnnotationTransformOutputFrom(dec: CborDec): Annotatio
       default: dec.skip();
     }
   }
+  requireKeys(o, ["injections"]);
   return o as AnnotationTransformOutput;
 }
 
@@ -299,6 +331,7 @@ export function decodeCBORAnnotationTargetFrom(dec: CborDec): AnnotationTarget {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["boundary_path", "component_name", "annotations"]);
   return o as AnnotationTarget;
 }
 
@@ -339,6 +372,7 @@ export function decodeCBORAnnotationInjectionFrom(dec: CborDec): AnnotationInjec
       default: dec.skip();
     }
   }
+  requireKeys(o, ["boundary_path", "component_name", "annotation_key", "annotation_value"]);
   return o as AnnotationInjection;
 }
 
@@ -373,6 +407,7 @@ export function decodeCBORAnnotationSourceFrom(dec: CborDec): AnnotationSource {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["path", "content"]);
   return o as AnnotationSource;
 }
 

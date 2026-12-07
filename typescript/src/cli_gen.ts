@@ -8,7 +8,7 @@
 
 import {
   writeHead, writeInt, writeText, writeBytes, writeBool, writeFloat,
-  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec,
+  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec, requireKeys,
 } from "./cbor_gen.ts";
 
 function jstr(s: string): string {
@@ -38,7 +38,13 @@ export function encodeCLIRunInput(v: CLIRunInput): string {
 }
 
 export function decodeCLIRunInput(data: string): CLIRunInput {
-  return JSON.parse(data) as CLIRunInput;
+  const o: any = JSON.parse(data);
+  checkKeysCLIRunInput(o);
+  return o as CLIRunInput;
+}
+
+function checkKeysCLIRunInput(o: any): void {
+  requireKeys(o, ["command", "args"]);
 }
 
 export function encodeCBORCLIRunInput(v: CLIRunInput): Uint8Array {
@@ -78,6 +84,7 @@ export function decodeCBORCLIRunInputFrom(dec: CborDec): CLIRunInput {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["command", "args"]);
   return o as CLIRunInput;
 }
 

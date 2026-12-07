@@ -6,10 +6,11 @@
 // Regenerate with `go generate ./internal/tools/typegen` from the
 // aggrega-cli checkout.
 
-import { type Diagnostic, encodeDiagnostic } from "./diagnostic_gen.ts";
+import { type Diagnostic, encodeDiagnostic, decodeDiagnostic } from "./diagnostic_gen.ts";
+import { readJSONMembers, readJSONArray } from "./orderedmap_gen.ts";
 import {
   writeHead, writeInt, writeText, writeBytes, writeBool, writeFloat,
-  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec,
+  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec, requireKeys,
 } from "./cbor_gen.ts";
 import { appendCBORDiagnostic, decodeCBORDiagnosticFrom } from "./diagnostic_gen.ts";
 
@@ -89,7 +90,13 @@ export function encodeParseInput(v: ParseInput): string {
 }
 
 export function decodeParseInput(data: string): ParseInput {
-  return JSON.parse(data) as ParseInput;
+  const o: any = JSON.parse(data);
+  checkKeysParseInput(o);
+  return o as ParseInput;
+}
+
+function checkKeysParseInput(o: any): void {
+  requireKeys(o, ["format", "bytes"]);
 }
 
 export function encodeParseOutput(v: ParseOutput): string {
@@ -102,7 +109,22 @@ export function encodeParseOutput(v: ParseOutput): string {
 }
 
 export function decodeParseOutput(data: string): ParseOutput {
-  return JSON.parse(data) as ParseOutput;
+  const o: any = {};
+  readJSONMembers(data, (k, raw) => {
+    switch (k) {
+      case "tree": o["tree"] = JSON.parse(raw); break;
+      case "diagnostics": o["diagnostics"] = readJSONArray(raw, (r0) => decodeDiagnostic(r0)); break;
+      case "spans": o["spans"] = JSON.parse(raw); break;
+      case "error": o["error"] = JSON.parse(raw); break;
+    }
+  });
+  checkKeysParseOutput(o);
+  return o as ParseOutput;
+}
+
+function checkKeysParseOutput(o: any): void {
+  requireKeys(o, ["tree"]);
+  if (Array.isArray(o["spans"])) for (const e0 of o["spans"]) { if (e0 != null) checkKeysNodeSpan(e0); }
 }
 
 export function encodeNodeSpan(v: NodeSpan): string {
@@ -113,7 +135,14 @@ export function encodeNodeSpan(v: NodeSpan): string {
 }
 
 export function decodeNodeSpan(data: string): NodeSpan {
-  return JSON.parse(data) as NodeSpan;
+  const o: any = JSON.parse(data);
+  checkKeysNodeSpan(o);
+  return o as NodeSpan;
+}
+
+function checkKeysNodeSpan(o: any): void {
+  requireKeys(o, ["pointer", "span"]);
+  if (o["span"] != null) checkKeysSourceSpan(o["span"]);
 }
 
 export function encodeSourceSpan(v: SourceSpan): string {
@@ -128,7 +157,13 @@ export function encodeSourceSpan(v: SourceSpan): string {
 }
 
 export function decodeSourceSpan(data: string): SourceSpan {
-  return JSON.parse(data) as SourceSpan;
+  const o: any = JSON.parse(data);
+  checkKeysSourceSpan(o);
+  return o as SourceSpan;
+}
+
+function checkKeysSourceSpan(o: any): void {
+  requireKeys(o, ["start_offset", "end_offset", "start_line", "start_column", "end_line", "end_column"]);
 }
 
 export function encodeParseSourceResponse(v: ParseSourceResponse): string {
@@ -180,6 +215,7 @@ export function decodeCBORParseInputFrom(dec: CborDec): ParseInput {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["format", "bytes"]);
   return o as ParseInput;
 }
 
@@ -241,6 +277,7 @@ export function decodeCBORParseOutputFrom(dec: CborDec): ParseOutput {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["tree"]);
   return o as ParseOutput;
 }
 
@@ -275,6 +312,7 @@ export function decodeCBORNodeSpanFrom(dec: CborDec): NodeSpan {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["pointer", "span"]);
   return o as NodeSpan;
 }
 
@@ -321,6 +359,7 @@ export function decodeCBORSourceSpanFrom(dec: CborDec): SourceSpan {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["start_offset", "end_offset", "start_line", "start_column", "end_line", "end_column"]);
   return o as SourceSpan;
 }
 

@@ -6,6 +6,8 @@
 // Regenerate with `go generate ./internal/tools/typegen` from the
 // aggrega-cli checkout.
 
+import { requireKeys } from "./cbor_gen.ts";
+
 function jstr(s: string): string {
   return JSON.stringify(s);
 }
@@ -2496,7 +2498,13 @@ export function encodeRequest(v: Request): string {
 }
 
 export function decodeRequest(data: string): Request {
-  return JSON.parse(data) as Request;
+  const o: any = JSON.parse(data);
+  checkKeysRequest(o);
+  return o as Request;
+}
+
+function checkKeysRequest(o: any): void {
+  requireKeys(o, ["jsonrpc", "id", "method"]);
 }
 
 export function encodeClientNotification(v: ClientNotification): string {
@@ -2508,7 +2516,13 @@ export function encodeClientNotification(v: ClientNotification): string {
 }
 
 export function decodeClientNotification(data: string): ClientNotification {
-  return JSON.parse(data) as ClientNotification;
+  const o: any = JSON.parse(data);
+  checkKeysClientNotification(o);
+  return o as ClientNotification;
+}
+
+function checkKeysClientNotification(o: any): void {
+  requireKeys(o, ["jsonrpc", "method"]);
 }
 
 export function encodeDaemonNotification(v: DaemonNotification): string {
@@ -2520,7 +2534,13 @@ export function encodeDaemonNotification(v: DaemonNotification): string {
 }
 
 export function decodeDaemonNotification(data: string): DaemonNotification {
-  return JSON.parse(data) as DaemonNotification;
+  const o: any = JSON.parse(data);
+  checkKeysDaemonNotification(o);
+  return o as DaemonNotification;
+}
+
+function checkKeysDaemonNotification(o: any): void {
+  requireKeys(o, ["jsonrpc", "method", "params"]);
 }
 
 export function encodeCancelRequestParams(v: CancelRequestParams): string {
@@ -2530,7 +2550,13 @@ export function encodeCancelRequestParams(v: CancelRequestParams): string {
 }
 
 export function decodeCancelRequestParams(data: string): CancelRequestParams {
-  return JSON.parse(data) as CancelRequestParams;
+  const o: any = JSON.parse(data);
+  checkKeysCancelRequestParams(o);
+  return o as CancelRequestParams;
+}
+
+function checkKeysCancelRequestParams(o: any): void {
+  requireKeys(o, ["id"]);
 }
 
 export function encodeShutdownParams(v: ShutdownParams): string {
@@ -2550,7 +2576,13 @@ export function encodeProgressParams(v: ProgressParams): string {
 }
 
 export function decodeProgressParams(data: string): ProgressParams {
-  return JSON.parse(data) as ProgressParams;
+  const o: any = JSON.parse(data);
+  checkKeysProgressParams(o);
+  return o as ProgressParams;
+}
+
+function checkKeysProgressParams(o: any): void {
+  requireKeys(o, ["token", "value"]);
 }
 
 export function encodeProgressBegin(v: ProgressBegin): string {
@@ -2561,7 +2593,13 @@ export function encodeProgressBegin(v: ProgressBegin): string {
 }
 
 export function decodeProgressBegin(data: string): ProgressBegin {
-  return JSON.parse(data) as ProgressBegin;
+  const o: any = JSON.parse(data);
+  checkKeysProgressBegin(o);
+  return o as ProgressBegin;
+}
+
+function checkKeysProgressBegin(o: any): void {
+  requireKeys(o, ["kind", "title"]);
 }
 
 export function encodeProgressReport(v: ProgressReport): string {
@@ -2572,7 +2610,13 @@ export function encodeProgressReport(v: ProgressReport): string {
 }
 
 export function decodeProgressReport(data: string): ProgressReport {
-  return JSON.parse(data) as ProgressReport;
+  const o: any = JSON.parse(data);
+  checkKeysProgressReport(o);
+  return o as ProgressReport;
+}
+
+function checkKeysProgressReport(o: any): void {
+  requireKeys(o, ["kind", "message"]);
 }
 
 export function encodeProgressEnd(v: ProgressEnd): string {
@@ -2582,7 +2626,13 @@ export function encodeProgressEnd(v: ProgressEnd): string {
 }
 
 export function decodeProgressEnd(data: string): ProgressEnd {
-  return JSON.parse(data) as ProgressEnd;
+  const o: any = JSON.parse(data);
+  checkKeysProgressEnd(o);
+  return o as ProgressEnd;
+}
+
+function checkKeysProgressEnd(o: any): void {
+  requireKeys(o, ["kind"]);
 }
 
 export function encodePublishDiagnosticsParams(v: PublishDiagnosticsParams): string {
@@ -2593,7 +2643,14 @@ export function encodePublishDiagnosticsParams(v: PublishDiagnosticsParams): str
 }
 
 export function decodePublishDiagnosticsParams(data: string): PublishDiagnosticsParams {
-  return JSON.parse(data) as PublishDiagnosticsParams;
+  const o: any = JSON.parse(data);
+  checkKeysPublishDiagnosticsParams(o);
+  return o as PublishDiagnosticsParams;
+}
+
+function checkKeysPublishDiagnosticsParams(o: any): void {
+  requireKeys(o, ["file", "diagnostics"]);
+  if (Array.isArray(o["diagnostics"])) for (const e0 of o["diagnostics"]) { if (e0 != null) checkKeysDiagnostic(e0); }
 }
 
 export function encodeSuccessResponse(v: SuccessResponse): string {
@@ -2605,7 +2662,13 @@ export function encodeSuccessResponse(v: SuccessResponse): string {
 }
 
 export function decodeSuccessResponse(data: string): SuccessResponse {
-  return JSON.parse(data) as SuccessResponse;
+  const o: any = JSON.parse(data);
+  checkKeysSuccessResponse(o);
+  return o as SuccessResponse;
+}
+
+function checkKeysSuccessResponse(o: any): void {
+  requireKeys(o, ["jsonrpc", "id", "result"]);
 }
 
 export function encodeErrorResponse(v: ErrorResponse): string {
@@ -2617,7 +2680,14 @@ export function encodeErrorResponse(v: ErrorResponse): string {
 }
 
 export function decodeErrorResponse(data: string): ErrorResponse {
-  return JSON.parse(data) as ErrorResponse;
+  const o: any = JSON.parse(data);
+  checkKeysErrorResponse(o);
+  return o as ErrorResponse;
+}
+
+function checkKeysErrorResponse(o: any): void {
+  requireKeys(o, ["jsonrpc", "id", "error"]);
+  if (o["error"] != null) checkKeysErrorObject(o["error"]);
 }
 
 export function encodeErrorObject(v: ErrorObject): string {
@@ -2629,7 +2699,13 @@ export function encodeErrorObject(v: ErrorObject): string {
 }
 
 export function decodeErrorObject(data: string): ErrorObject {
-  return JSON.parse(data) as ErrorObject;
+  const o: any = JSON.parse(data);
+  checkKeysErrorObject(o);
+  return o as ErrorObject;
+}
+
+function checkKeysErrorObject(o: any): void {
+  requireKeys(o, ["code", "message"]);
 }
 
 export function encodeErrorCode(v: ErrorCode): string {
@@ -2679,7 +2755,14 @@ export function encodeDiagnostic(v: Diagnostic): string {
 }
 
 export function decodeDiagnostic(data: string): Diagnostic {
-  return JSON.parse(data) as Diagnostic;
+  const o: any = JSON.parse(data);
+  checkKeysDiagnostic(o);
+  return o as Diagnostic;
+}
+
+function checkKeysDiagnostic(o: any): void {
+  requireKeys(o, ["line", "column", "severity", "message", "source"]);
+  if (o["codeDescription"] != null) checkKeysCodeDescription(o["codeDescription"]);
 }
 
 export function encodeCodeDescription(v: CodeDescription): string {
@@ -2689,7 +2772,13 @@ export function encodeCodeDescription(v: CodeDescription): string {
 }
 
 export function decodeCodeDescription(data: string): CodeDescription {
-  return JSON.parse(data) as CodeDescription;
+  const o: any = JSON.parse(data);
+  checkKeysCodeDescription(o);
+  return o as CodeDescription;
+}
+
+function checkKeysCodeDescription(o: any): void {
+  requireKeys(o, ["href"]);
 }
 
 export function encodePosition(v: Position): string {
@@ -2700,7 +2789,13 @@ export function encodePosition(v: Position): string {
 }
 
 export function decodePosition(data: string): Position {
-  return JSON.parse(data) as Position;
+  const o: any = JSON.parse(data);
+  checkKeysPosition(o);
+  return o as Position;
+}
+
+function checkKeysPosition(o: any): void {
+  requireKeys(o, ["line", "character"]);
 }
 
 export function encodeRange(v: Range): string {
@@ -2711,7 +2806,15 @@ export function encodeRange(v: Range): string {
 }
 
 export function decodeRange(data: string): Range {
-  return JSON.parse(data) as Range;
+  const o: any = JSON.parse(data);
+  checkKeysRange(o);
+  return o as Range;
+}
+
+function checkKeysRange(o: any): void {
+  requireKeys(o, ["start", "end"]);
+  if (o["start"] != null) checkKeysPosition(o["start"]);
+  if (o["end"] != null) checkKeysPosition(o["end"]);
 }
 
 export function encodeLocation(v: Location): string {
@@ -2722,7 +2825,14 @@ export function encodeLocation(v: Location): string {
 }
 
 export function decodeLocation(data: string): Location {
-  return JSON.parse(data) as Location;
+  const o: any = JSON.parse(data);
+  checkKeysLocation(o);
+  return o as Location;
+}
+
+function checkKeysLocation(o: any): void {
+  requireKeys(o, ["uri", "range"]);
+  if (o["range"] != null) checkKeysRange(o["range"]);
 }
 
 export function encodeWorkspaceAndProgressParams(v: WorkspaceAndProgressParams): string {
@@ -2733,7 +2843,13 @@ export function encodeWorkspaceAndProgressParams(v: WorkspaceAndProgressParams):
 }
 
 export function decodeWorkspaceAndProgressParams(data: string): WorkspaceAndProgressParams {
-  return JSON.parse(data) as WorkspaceAndProgressParams;
+  const o: any = JSON.parse(data);
+  checkKeysWorkspaceAndProgressParams(o);
+  return o as WorkspaceAndProgressParams;
+}
+
+function checkKeysWorkspaceAndProgressParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeInitializeParams(v: InitializeParams): string {
@@ -2790,7 +2906,13 @@ export function encodeValidateParams(v: ValidateParams): string {
 }
 
 export function decodeValidateParams(data: string): ValidateParams {
-  return JSON.parse(data) as ValidateParams;
+  const o: any = JSON.parse(data);
+  checkKeysValidateParams(o);
+  return o as ValidateParams;
+}
+
+function checkKeysValidateParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeInvalidateParams(v: InvalidateParams): string {
@@ -2803,7 +2925,13 @@ export function encodeInvalidateParams(v: InvalidateParams): string {
 }
 
 export function decodeInvalidateParams(data: string): InvalidateParams {
-  return JSON.parse(data) as InvalidateParams;
+  const o: any = JSON.parse(data);
+  checkKeysInvalidateParams(o);
+  return o as InvalidateParams;
+}
+
+function checkKeysInvalidateParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeDiagnosticsParams(v: DiagnosticsParams): string {
@@ -2815,7 +2943,13 @@ export function encodeDiagnosticsParams(v: DiagnosticsParams): string {
 }
 
 export function decodeDiagnosticsParams(data: string): DiagnosticsParams {
-  return JSON.parse(data) as DiagnosticsParams;
+  const o: any = JSON.parse(data);
+  checkKeysDiagnosticsParams(o);
+  return o as DiagnosticsParams;
+}
+
+function checkKeysDiagnosticsParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeIrGraphParams(v: IrGraphParams): string {
@@ -2828,7 +2962,13 @@ export function encodeIrGraphParams(v: IrGraphParams): string {
 }
 
 export function decodeIrGraphParams(data: string): IrGraphParams {
-  return JSON.parse(data) as IrGraphParams;
+  const o: any = JSON.parse(data);
+  checkKeysIrGraphParams(o);
+  return o as IrGraphParams;
+}
+
+function checkKeysIrGraphParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeBuildParams(v: BuildParams): string {
@@ -2843,7 +2983,13 @@ export function encodeBuildParams(v: BuildParams): string {
 }
 
 export function decodeBuildParams(data: string): BuildParams {
-  return JSON.parse(data) as BuildParams;
+  const o: any = JSON.parse(data);
+  checkKeysBuildParams(o);
+  return o as BuildParams;
+}
+
+function checkKeysBuildParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeBuildPreviewParams(v: BuildPreviewParams): string {
@@ -2858,7 +3004,13 @@ export function encodeBuildPreviewParams(v: BuildPreviewParams): string {
 }
 
 export function decodeBuildPreviewParams(data: string): BuildPreviewParams {
-  return JSON.parse(data) as BuildPreviewParams;
+  const o: any = JSON.parse(data);
+  checkKeysBuildPreviewParams(o);
+  return o as BuildPreviewParams;
+}
+
+function checkKeysBuildPreviewParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeEntityDefinitionParams(v: EntityDefinitionParams): string {
@@ -2871,7 +3023,13 @@ export function encodeEntityDefinitionParams(v: EntityDefinitionParams): string 
 }
 
 export function decodeEntityDefinitionParams(data: string): EntityDefinitionParams {
-  return JSON.parse(data) as EntityDefinitionParams;
+  const o: any = JSON.parse(data);
+  checkKeysEntityDefinitionParams(o);
+  return o as EntityDefinitionParams;
+}
+
+function checkKeysEntityDefinitionParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeCatalogIndexParams(v: CatalogIndexParams): string {
@@ -2883,7 +3041,13 @@ export function encodeCatalogIndexParams(v: CatalogIndexParams): string {
 }
 
 export function decodeCatalogIndexParams(data: string): CatalogIndexParams {
-  return JSON.parse(data) as CatalogIndexParams;
+  const o: any = JSON.parse(data);
+  checkKeysCatalogIndexParams(o);
+  return o as CatalogIndexParams;
+}
+
+function checkKeysCatalogIndexParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeReleaseClosureParams(v: ReleaseClosureParams): string {
@@ -2895,7 +3059,13 @@ export function encodeReleaseClosureParams(v: ReleaseClosureParams): string {
 }
 
 export function decodeReleaseClosureParams(data: string): ReleaseClosureParams {
-  return JSON.parse(data) as ReleaseClosureParams;
+  const o: any = JSON.parse(data);
+  checkKeysReleaseClosureParams(o);
+  return o as ReleaseClosureParams;
+}
+
+function checkKeysReleaseClosureParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeResolveDependenciesParams(v: ResolveDependenciesParams): string {
@@ -2911,7 +3081,13 @@ export function encodeResolveDependenciesParams(v: ResolveDependenciesParams): s
 }
 
 export function decodeResolveDependenciesParams(data: string): ResolveDependenciesParams {
-  return JSON.parse(data) as ResolveDependenciesParams;
+  const o: any = JSON.parse(data);
+  checkKeysResolveDependenciesParams(o);
+  return o as ResolveDependenciesParams;
+}
+
+function checkKeysResolveDependenciesParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodePinParams(v: PinParams): string {
@@ -2924,7 +3100,13 @@ export function encodePinParams(v: PinParams): string {
 }
 
 export function decodePinParams(data: string): PinParams {
-  return JSON.parse(data) as PinParams;
+  const o: any = JSON.parse(data);
+  checkKeysPinParams(o);
+  return o as PinParams;
+}
+
+function checkKeysPinParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeCacheEvictParams(v: CacheEvictParams): string {
@@ -2936,7 +3118,13 @@ export function encodeCacheEvictParams(v: CacheEvictParams): string {
 }
 
 export function decodeCacheEvictParams(data: string): CacheEvictParams {
-  return JSON.parse(data) as CacheEvictParams;
+  const o: any = JSON.parse(data);
+  checkKeysCacheEvictParams(o);
+  return o as CacheEvictParams;
+}
+
+function checkKeysCacheEvictParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeSearchParams(v: SearchParams): string {
@@ -2955,7 +3143,13 @@ export function encodeSearchParams(v: SearchParams): string {
 }
 
 export function decodeSearchParams(data: string): SearchParams {
-  return JSON.parse(data) as SearchParams;
+  const o: any = JSON.parse(data);
+  checkKeysSearchParams(o);
+  return o as SearchParams;
+}
+
+function checkKeysSearchParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeRegistryAddParams(v: RegistryAddParams): string {
@@ -2976,7 +3170,13 @@ export function encodeRegistryAddParams(v: RegistryAddParams): string {
 }
 
 export function decodeRegistryAddParams(data: string): RegistryAddParams {
-  return JSON.parse(data) as RegistryAddParams;
+  const o: any = JSON.parse(data);
+  checkKeysRegistryAddParams(o);
+  return o as RegistryAddParams;
+}
+
+function checkKeysRegistryAddParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeRegistryRemoveParams(v: RegistryRemoveParams): string {
@@ -2990,7 +3190,13 @@ export function encodeRegistryRemoveParams(v: RegistryRemoveParams): string {
 }
 
 export function decodeRegistryRemoveParams(data: string): RegistryRemoveParams {
-  return JSON.parse(data) as RegistryRemoveParams;
+  const o: any = JSON.parse(data);
+  checkKeysRegistryRemoveParams(o);
+  return o as RegistryRemoveParams;
+}
+
+function checkKeysRegistryRemoveParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeRegistryUpdateParams(v: RegistryUpdateParams): string {
@@ -3003,7 +3209,13 @@ export function encodeRegistryUpdateParams(v: RegistryUpdateParams): string {
 }
 
 export function decodeRegistryUpdateParams(data: string): RegistryUpdateParams {
-  return JSON.parse(data) as RegistryUpdateParams;
+  const o: any = JSON.parse(data);
+  checkKeysRegistryUpdateParams(o);
+  return o as RegistryUpdateParams;
+}
+
+function checkKeysRegistryUpdateParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeLogoutParams(v: LogoutParams): string {
@@ -3015,7 +3227,13 @@ export function encodeLogoutParams(v: LogoutParams): string {
 }
 
 export function decodeLogoutParams(data: string): LogoutParams {
-  return JSON.parse(data) as LogoutParams;
+  const o: any = JSON.parse(data);
+  checkKeysLogoutParams(o);
+  return o as LogoutParams;
+}
+
+function checkKeysLogoutParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodePublishEntityParams(v: PublishEntityParams): string {
@@ -3038,7 +3256,13 @@ export function encodePublishEntityParams(v: PublishEntityParams): string {
 }
 
 export function decodePublishEntityParams(data: string): PublishEntityParams {
-  return JSON.parse(data) as PublishEntityParams;
+  const o: any = JSON.parse(data);
+  checkKeysPublishEntityParams(o);
+  return o as PublishEntityParams;
+}
+
+function checkKeysPublishEntityParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodePublishArtifactParams(v: PublishArtifactParams): string {
@@ -3055,7 +3279,13 @@ export function encodePublishArtifactParams(v: PublishArtifactParams): string {
 }
 
 export function decodePublishArtifactParams(data: string): PublishArtifactParams {
-  return JSON.parse(data) as PublishArtifactParams;
+  const o: any = JSON.parse(data);
+  checkKeysPublishArtifactParams(o);
+  return o as PublishArtifactParams;
+}
+
+function checkKeysPublishArtifactParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeSignArtifactsParams(v: SignArtifactsParams): string {
@@ -3072,7 +3302,13 @@ export function encodeSignArtifactsParams(v: SignArtifactsParams): string {
 }
 
 export function decodeSignArtifactsParams(data: string): SignArtifactsParams {
-  return JSON.parse(data) as SignArtifactsParams;
+  const o: any = JSON.parse(data);
+  checkKeysSignArtifactsParams(o);
+  return o as SignArtifactsParams;
+}
+
+function checkKeysSignArtifactsParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeDeprecateArtifactParams(v: DeprecateArtifactParams): string {
@@ -3093,7 +3329,13 @@ export function encodeDeprecateArtifactParams(v: DeprecateArtifactParams): strin
 }
 
 export function decodeDeprecateArtifactParams(data: string): DeprecateArtifactParams {
-  return JSON.parse(data) as DeprecateArtifactParams;
+  const o: any = JSON.parse(data);
+  checkKeysDeprecateArtifactParams(o);
+  return o as DeprecateArtifactParams;
+}
+
+function checkKeysDeprecateArtifactParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeResolveParams(v: ResolveParams): string {
@@ -3107,7 +3349,14 @@ export function encodeResolveParams(v: ResolveParams): string {
 }
 
 export function decodeResolveParams(data: string): ResolveParams {
-  return JSON.parse(data) as ResolveParams;
+  const o: any = JSON.parse(data);
+  checkKeysResolveParams(o);
+  return o as ResolveParams;
+}
+
+function checkKeysResolveParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
+  if (o["position"] != null) checkKeysPosition(o["position"]);
 }
 
 export function encodeFindReferencesParams(v: FindReferencesParams): string {
@@ -3121,7 +3370,14 @@ export function encodeFindReferencesParams(v: FindReferencesParams): string {
 }
 
 export function decodeFindReferencesParams(data: string): FindReferencesParams {
-  return JSON.parse(data) as FindReferencesParams;
+  const o: any = JSON.parse(data);
+  checkKeysFindReferencesParams(o);
+  return o as FindReferencesParams;
+}
+
+function checkKeysFindReferencesParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
+  if (o["position"] != null) checkKeysPosition(o["position"]);
 }
 
 export function encodeFindImplementationsParams(v: FindImplementationsParams): string {
@@ -3135,7 +3391,14 @@ export function encodeFindImplementationsParams(v: FindImplementationsParams): s
 }
 
 export function decodeFindImplementationsParams(data: string): FindImplementationsParams {
-  return JSON.parse(data) as FindImplementationsParams;
+  const o: any = JSON.parse(data);
+  checkKeysFindImplementationsParams(o);
+  return o as FindImplementationsParams;
+}
+
+function checkKeysFindImplementationsParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
+  if (o["position"] != null) checkKeysPosition(o["position"]);
 }
 
 export function encodeHoverParams(v: HoverParams): string {
@@ -3149,7 +3412,14 @@ export function encodeHoverParams(v: HoverParams): string {
 }
 
 export function decodeHoverParams(data: string): HoverParams {
-  return JSON.parse(data) as HoverParams;
+  const o: any = JSON.parse(data);
+  checkKeysHoverParams(o);
+  return o as HoverParams;
+}
+
+function checkKeysHoverParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
+  if (o["position"] != null) checkKeysPosition(o["position"]);
 }
 
 export function encodeCompletionParams(v: CompletionParams): string {
@@ -3164,7 +3434,14 @@ export function encodeCompletionParams(v: CompletionParams): string {
 }
 
 export function decodeCompletionParams(data: string): CompletionParams {
-  return JSON.parse(data) as CompletionParams;
+  const o: any = JSON.parse(data);
+  checkKeysCompletionParams(o);
+  return o as CompletionParams;
+}
+
+function checkKeysCompletionParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
+  if (o["position"] != null) checkKeysPosition(o["position"]);
 }
 
 export function encodeCompletionContext(v: CompletionContext): string {
@@ -3191,7 +3468,14 @@ export function encodeAttachCandidatesParams(v: AttachCandidatesParams): string 
 }
 
 export function decodeAttachCandidatesParams(data: string): AttachCandidatesParams {
-  return JSON.parse(data) as AttachCandidatesParams;
+  const o: any = JSON.parse(data);
+  checkKeysAttachCandidatesParams(o);
+  return o as AttachCandidatesParams;
+}
+
+function checkKeysAttachCandidatesParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
+  if (o["connection"] != null) checkKeysConnectionCoordinate(o["connection"]);
 }
 
 export function encodeConnectionCandidatesParams(v: ConnectionCandidatesParams): string {
@@ -3204,7 +3488,13 @@ export function encodeConnectionCandidatesParams(v: ConnectionCandidatesParams):
 }
 
 export function decodeConnectionCandidatesParams(data: string): ConnectionCandidatesParams {
-  return JSON.parse(data) as ConnectionCandidatesParams;
+  const o: any = JSON.parse(data);
+  checkKeysConnectionCandidatesParams(o);
+  return o as ConnectionCandidatesParams;
+}
+
+function checkKeysConnectionCandidatesParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeInsertionPointParams(v: InsertionPointParams): string {
@@ -3217,7 +3507,13 @@ export function encodeInsertionPointParams(v: InsertionPointParams): string {
 }
 
 export function decodeInsertionPointParams(data: string): InsertionPointParams {
-  return JSON.parse(data) as InsertionPointParams;
+  const o: any = JSON.parse(data);
+  checkKeysInsertionPointParams(o);
+  return o as InsertionPointParams;
+}
+
+function checkKeysInsertionPointParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeAttachmentContainerParams(v: AttachmentContainerParams): string {
@@ -3231,7 +3527,14 @@ export function encodeAttachmentContainerParams(v: AttachmentContainerParams): s
 }
 
 export function decodeAttachmentContainerParams(data: string): AttachmentContainerParams {
-  return JSON.parse(data) as AttachmentContainerParams;
+  const o: any = JSON.parse(data);
+  checkKeysAttachmentContainerParams(o);
+  return o as AttachmentContainerParams;
+}
+
+function checkKeysAttachmentContainerParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
+  if (o["connection"] != null) checkKeysConnectionCoordinate(o["connection"]);
 }
 
 export function encodeConnectionAtPositionParams(v: ConnectionAtPositionParams): string {
@@ -3245,7 +3548,14 @@ export function encodeConnectionAtPositionParams(v: ConnectionAtPositionParams):
 }
 
 export function decodeConnectionAtPositionParams(data: string): ConnectionAtPositionParams {
-  return JSON.parse(data) as ConnectionAtPositionParams;
+  const o: any = JSON.parse(data);
+  checkKeysConnectionAtPositionParams(o);
+  return o as ConnectionAtPositionParams;
+}
+
+function checkKeysConnectionAtPositionParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
+  if (o["position"] != null) checkKeysPosition(o["position"]);
 }
 
 export function encodeConnectionCoordinate(v: ConnectionCoordinate): string {
@@ -3257,7 +3567,13 @@ export function encodeConnectionCoordinate(v: ConnectionCoordinate): string {
 }
 
 export function decodeConnectionCoordinate(data: string): ConnectionCoordinate {
-  return JSON.parse(data) as ConnectionCoordinate;
+  const o: any = JSON.parse(data);
+  checkKeysConnectionCoordinate(o);
+  return o as ConnectionCoordinate;
+}
+
+function checkKeysConnectionCoordinate(o: any): void {
+  requireKeys(o, ["socket", "alias"]);
 }
 
 export function encodeSetActiveReleaseParams(v: SetActiveReleaseParams): string {
@@ -3269,7 +3585,13 @@ export function encodeSetActiveReleaseParams(v: SetActiveReleaseParams): string 
 }
 
 export function decodeSetActiveReleaseParams(data: string): SetActiveReleaseParams {
-  return JSON.parse(data) as SetActiveReleaseParams;
+  const o: any = JSON.parse(data);
+  checkKeysSetActiveReleaseParams(o);
+  return o as SetActiveReleaseParams;
+}
+
+function checkKeysSetActiveReleaseParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeEditDocumentParams(v: EditDocumentParams): string {
@@ -3287,7 +3609,13 @@ export function encodeEditDocumentParams(v: EditDocumentParams): string {
 }
 
 export function decodeEditDocumentParams(data: string): EditDocumentParams {
-  return JSON.parse(data) as EditDocumentParams;
+  const o: any = JSON.parse(data);
+  checkKeysEditDocumentParams(o);
+  return o as EditDocumentParams;
+}
+
+function checkKeysEditDocumentParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeConfigInitParams(v: ConfigInitParams): string {
@@ -3303,7 +3631,13 @@ export function encodeConfigInitParams(v: ConfigInitParams): string {
 }
 
 export function decodeConfigInitParams(data: string): ConfigInitParams {
-  return JSON.parse(data) as ConfigInitParams;
+  const o: any = JSON.parse(data);
+  checkKeysConfigInitParams(o);
+  return o as ConfigInitParams;
+}
+
+function checkKeysConfigInitParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeConfigCaptureParams(v: ConfigCaptureParams): string {
@@ -3315,7 +3649,13 @@ export function encodeConfigCaptureParams(v: ConfigCaptureParams): string {
 }
 
 export function decodeConfigCaptureParams(data: string): ConfigCaptureParams {
-  return JSON.parse(data) as ConfigCaptureParams;
+  const o: any = JSON.parse(data);
+  checkKeysConfigCaptureParams(o);
+  return o as ConfigCaptureParams;
+}
+
+function checkKeysConfigCaptureParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeImportParams(v: ImportParams): string {
@@ -3335,7 +3675,14 @@ export function encodeImportParams(v: ImportParams): string {
 }
 
 export function decodeImportParams(data: string): ImportParams {
-  return JSON.parse(data) as ImportParams;
+  const o: any = JSON.parse(data);
+  checkKeysImportParams(o);
+  return o as ImportParams;
+}
+
+function checkKeysImportParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
+  if (Array.isArray(o["answered"])) for (const e0 of o["answered"]) { if (e0 != null) checkKeysImportAnswered(e0); }
 }
 
 export function encodeScaffoldEntityParams(v: ScaffoldEntityParams): string {
@@ -3365,7 +3712,13 @@ export function encodeLintParams(v: LintParams): string {
 }
 
 export function decodeLintParams(data: string): LintParams {
-  return JSON.parse(data) as LintParams;
+  const o: any = JSON.parse(data);
+  checkKeysLintParams(o);
+  return o as LintParams;
+}
+
+function checkKeysLintParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodePluginAddParams(v: PluginAddParams): string {
@@ -3384,7 +3737,13 @@ export function encodePluginAddParams(v: PluginAddParams): string {
 }
 
 export function decodePluginAddParams(data: string): PluginAddParams {
-  return JSON.parse(data) as PluginAddParams;
+  const o: any = JSON.parse(data);
+  checkKeysPluginAddParams(o);
+  return o as PluginAddParams;
+}
+
+function checkKeysPluginAddParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodePluginRemoveParams(v: PluginRemoveParams): string {
@@ -3399,7 +3758,13 @@ export function encodePluginRemoveParams(v: PluginRemoveParams): string {
 }
 
 export function decodePluginRemoveParams(data: string): PluginRemoveParams {
-  return JSON.parse(data) as PluginRemoveParams;
+  const o: any = JSON.parse(data);
+  checkKeysPluginRemoveParams(o);
+  return o as PluginRemoveParams;
+}
+
+function checkKeysPluginRemoveParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodePluginSyncParams(v: PluginSyncParams): string {
@@ -3412,7 +3777,13 @@ export function encodePluginSyncParams(v: PluginSyncParams): string {
 }
 
 export function decodePluginSyncParams(data: string): PluginSyncParams {
-  return JSON.parse(data) as PluginSyncParams;
+  const o: any = JSON.parse(data);
+  checkKeysPluginSyncParams(o);
+  return o as PluginSyncParams;
+}
+
+function checkKeysPluginSyncParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodePluginGenCatalogParams(v: PluginGenCatalogParams): string {
@@ -3428,7 +3799,13 @@ export function encodePluginGenCatalogParams(v: PluginGenCatalogParams): string 
 }
 
 export function decodePluginGenCatalogParams(data: string): PluginGenCatalogParams {
-  return JSON.parse(data) as PluginGenCatalogParams;
+  const o: any = JSON.parse(data);
+  checkKeysPluginGenCatalogParams(o);
+  return o as PluginGenCatalogParams;
+}
+
+function checkKeysPluginGenCatalogParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeExplainErrorParams(v: ExplainErrorParams): string {
@@ -3440,7 +3817,13 @@ export function encodeExplainErrorParams(v: ExplainErrorParams): string {
 }
 
 export function decodeExplainErrorParams(data: string): ExplainErrorParams {
-  return JSON.parse(data) as ExplainErrorParams;
+  const o: any = JSON.parse(data);
+  checkKeysExplainErrorParams(o);
+  return o as ExplainErrorParams;
+}
+
+function checkKeysExplainErrorParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeGetSchemaParams(v: GetSchemaParams): string {
@@ -3465,7 +3848,13 @@ export function encodeSkillsInstallParams(v: SkillsInstallParams): string {
 }
 
 export function decodeSkillsInstallParams(data: string): SkillsInstallParams {
-  return JSON.parse(data) as SkillsInstallParams;
+  const o: any = JSON.parse(data);
+  checkKeysSkillsInstallParams(o);
+  return o as SkillsInstallParams;
+}
+
+function checkKeysSkillsInstallParams(o: any): void {
+  requireKeys(o, ["workspaceRoot"]);
 }
 
 export function encodeServerCapabilities(v: ServerCapabilities): string {
@@ -3476,7 +3865,13 @@ export function encodeServerCapabilities(v: ServerCapabilities): string {
 }
 
 export function decodeServerCapabilities(data: string): ServerCapabilities {
-  return JSON.parse(data) as ServerCapabilities;
+  const o: any = JSON.parse(data);
+  checkKeysServerCapabilities(o);
+  return o as ServerCapabilities;
+}
+
+function checkKeysServerCapabilities(o: any): void {
+  requireKeys(o, ["positionEncoding"]);
 }
 
 export function encodeClosureEntity(v: ClosureEntity): string {
@@ -3489,7 +3884,13 @@ export function encodeClosureEntity(v: ClosureEntity): string {
 }
 
 export function decodeClosureEntity(data: string): ClosureEntity {
-  return JSON.parse(data) as ClosureEntity;
+  const o: any = JSON.parse(data);
+  checkKeysClosureEntity(o);
+  return o as ClosureEntity;
+}
+
+function checkKeysClosureEntity(o: any): void {
+  requireKeys(o, ["uri", "version"]);
 }
 
 export function encodeToolchainCorePlugin(v: ToolchainCorePlugin): string {
@@ -3500,7 +3901,13 @@ export function encodeToolchainCorePlugin(v: ToolchainCorePlugin): string {
 }
 
 export function decodeToolchainCorePlugin(data: string): ToolchainCorePlugin {
-  return JSON.parse(data) as ToolchainCorePlugin;
+  const o: any = JSON.parse(data);
+  checkKeysToolchainCorePlugin(o);
+  return o as ToolchainCorePlugin;
+}
+
+function checkKeysToolchainCorePlugin(o: any): void {
+  requireKeys(o, ["plugin", "version"]);
 }
 
 export function encodeToolchainReport(v: ToolchainReport): string {
@@ -3511,7 +3918,14 @@ export function encodeToolchainReport(v: ToolchainReport): string {
 }
 
 export function decodeToolchainReport(data: string): ToolchainReport {
-  return JSON.parse(data) as ToolchainReport;
+  const o: any = JSON.parse(data);
+  checkKeysToolchainReport(o);
+  return o as ToolchainReport;
+}
+
+function checkKeysToolchainReport(o: any): void {
+  requireKeys(o, ["compilerVersion"]);
+  if (Array.isArray(o["corePlugins"])) for (const e0 of o["corePlugins"]) { if (e0 != null) checkKeysToolchainCorePlugin(e0); }
 }
 
 export function encodeDependencyResolutionReport(v: DependencyResolutionReport): string {
@@ -3530,7 +3944,17 @@ export function encodeDependencyResolutionReport(v: DependencyResolutionReport):
 }
 
 export function decodeDependencyResolutionReport(data: string): DependencyResolutionReport {
-  return JSON.parse(data) as DependencyResolutionReport;
+  const o: any = JSON.parse(data);
+  checkKeysDependencyResolutionReport(o);
+  return o as DependencyResolutionReport;
+}
+
+function checkKeysDependencyResolutionReport(o: any): void {
+  requireKeys(o, ["lockfile", "entities", "libraries", "plugins", "sourceArtifacts", "trustedPlugins", "externalInputs"]);
+  if (Array.isArray(o["entities"])) for (const e0 of o["entities"]) { if (e0 != null) checkKeysClosureEntity(e0); }
+  if (Array.isArray(o["libraries"])) for (const e0 of o["libraries"]) { if (e0 != null) checkKeysClosureEntity(e0); }
+  if (Array.isArray(o["plugins"])) for (const e0 of o["plugins"]) { if (e0 != null) checkKeysClosureEntity(e0); }
+  if (o["toolchain"] != null) checkKeysToolchainReport(o["toolchain"]);
 }
 
 export function encodeBuildNotice(v: BuildNotice): string {
@@ -3541,7 +3965,13 @@ export function encodeBuildNotice(v: BuildNotice): string {
 }
 
 export function decodeBuildNotice(data: string): BuildNotice {
-  return JSON.parse(data) as BuildNotice;
+  const o: any = JSON.parse(data);
+  checkKeysBuildNotice(o);
+  return o as BuildNotice;
+}
+
+function checkKeysBuildNotice(o: any): void {
+  requireKeys(o, ["class", "text"]);
 }
 
 export function encodeCacheScope(v: CacheScope): string {
@@ -3552,7 +3982,13 @@ export function encodeCacheScope(v: CacheScope): string {
 }
 
 export function decodeCacheScope(data: string): CacheScope {
-  return JSON.parse(data) as CacheScope;
+  const o: any = JSON.parse(data);
+  checkKeysCacheScope(o);
+  return o as CacheScope;
+}
+
+function checkKeysCacheScope(o: any): void {
+  requireKeys(o, ["machineWideClasses", "workspaceRoot"]);
 }
 
 export function encodeCacheElement(v: CacheElement): string {
@@ -3566,7 +4002,13 @@ export function encodeCacheElement(v: CacheElement): string {
 }
 
 export function decodeCacheElement(data: string): CacheElement {
-  return JSON.parse(data) as CacheElement;
+  const o: any = JSON.parse(data);
+  checkKeysCacheElement(o);
+  return o as CacheElement;
+}
+
+function checkKeysCacheElement(o: any): void {
+  requireKeys(o, ["label", "size", "sizeText"]);
 }
 
 export function encodeCacheClass(v: CacheClass): string {
@@ -3579,7 +4021,14 @@ export function encodeCacheClass(v: CacheClass): string {
 }
 
 export function decodeCacheClass(data: string): CacheClass {
-  return JSON.parse(data) as CacheClass;
+  const o: any = JSON.parse(data);
+  checkKeysCacheClass(o);
+  return o as CacheClass;
+}
+
+function checkKeysCacheClass(o: any): void {
+  requireKeys(o, ["name", "reach", "prunable", "elements"]);
+  if (Array.isArray(o["elements"])) for (const e0 of o["elements"]) { if (e0 != null) checkKeysCacheElement(e0); }
 }
 
 export function encodeCacheProvenance(v: CacheProvenance): string {
@@ -3590,7 +4039,13 @@ export function encodeCacheProvenance(v: CacheProvenance): string {
 }
 
 export function decodeCacheProvenance(data: string): CacheProvenance {
-  return JSON.parse(data) as CacheProvenance;
+  const o: any = JSON.parse(data);
+  checkKeysCacheProvenance(o);
+  return o as CacheProvenance;
+}
+
+function checkKeysCacheProvenance(o: any): void {
+  requireKeys(o, ["identities"]);
 }
 
 export function encodeCacheRemoval(v: CacheRemoval): string {
@@ -3604,7 +4059,13 @@ export function encodeCacheRemoval(v: CacheRemoval): string {
 }
 
 export function decodeCacheRemoval(data: string): CacheRemoval {
-  return JSON.parse(data) as CacheRemoval;
+  const o: any = JSON.parse(data);
+  checkKeysCacheRemoval(o);
+  return o as CacheRemoval;
+}
+
+function checkKeysCacheRemoval(o: any): void {
+  requireKeys(o, ["class", "label", "reach", "size", "sizeText"]);
 }
 
 export function encodeCacheShortfall(v: CacheShortfall): string {
@@ -3619,7 +4080,13 @@ export function encodeCacheShortfall(v: CacheShortfall): string {
 }
 
 export function decodeCacheShortfall(data: string): CacheShortfall {
-  return JSON.parse(data) as CacheShortfall;
+  const o: any = JSON.parse(data);
+  checkKeysCacheShortfall(o);
+  return o as CacheShortfall;
+}
+
+function checkKeysCacheShortfall(o: any): void {
+  requireKeys(o, ["class", "count", "size", "sizeText", "reach", "reclaimedBy"]);
 }
 
 export function encodeCacheCleared(v: CacheCleared): string {
@@ -3635,7 +4102,13 @@ export function encodeCacheCleared(v: CacheCleared): string {
 }
 
 export function decodeCacheCleared(data: string): CacheCleared {
-  return JSON.parse(data) as CacheCleared;
+  const o: any = JSON.parse(data);
+  checkKeysCacheCleared(o);
+  return o as CacheCleared;
+}
+
+function checkKeysCacheCleared(o: any): void {
+  requireKeys(o, ["class", "reach", "size", "sizeText", "heldOpenFiles", "heldOpenBytes", "heldOpenBytesText"]);
 }
 
 export function encodeConfigWriteScope(v: ConfigWriteScope): string {
@@ -3647,7 +4120,13 @@ export function encodeConfigWriteScope(v: ConfigWriteScope): string {
 }
 
 export function decodeConfigWriteScope(data: string): ConfigWriteScope {
-  return JSON.parse(data) as ConfigWriteScope;
+  const o: any = JSON.parse(data);
+  checkKeysConfigWriteScope(o);
+  return o as ConfigWriteScope;
+}
+
+function checkKeysConfigWriteScope(o: any): void {
+  requireKeys(o, ["configFile", "machineWide", "workspaceRoot"]);
 }
 
 export function encodePluginWriteScope(v: PluginWriteScope): string {
@@ -3659,7 +4138,13 @@ export function encodePluginWriteScope(v: PluginWriteScope): string {
 }
 
 export function decodePluginWriteScope(data: string): PluginWriteScope {
-  return JSON.parse(data) as PluginWriteScope;
+  const o: any = JSON.parse(data);
+  checkKeysPluginWriteScope(o);
+  return o as PluginWriteScope;
+}
+
+function checkKeysPluginWriteScope(o: any): void {
+  requireKeys(o, ["configFile", "machineWide", "workspaceRoot"]);
 }
 
 export function encodeCredentialStoreScope(v: CredentialStoreScope): string {
@@ -3670,7 +4155,13 @@ export function encodeCredentialStoreScope(v: CredentialStoreScope): string {
 }
 
 export function decodeCredentialStoreScope(data: string): CredentialStoreScope {
-  return JSON.parse(data) as CredentialStoreScope;
+  const o: any = JSON.parse(data);
+  checkKeysCredentialStoreScope(o);
+  return o as CredentialStoreScope;
+}
+
+function checkKeysCredentialStoreScope(o: any): void {
+  requireKeys(o, ["machineWide", "workspaceRoot"]);
 }
 
 export function encodeSkillFolderScope(v: SkillFolderScope): string {
@@ -3681,7 +4172,13 @@ export function encodeSkillFolderScope(v: SkillFolderScope): string {
 }
 
 export function decodeSkillFolderScope(data: string): SkillFolderScope {
-  return JSON.parse(data) as SkillFolderScope;
+  const o: any = JSON.parse(data);
+  checkKeysSkillFolderScope(o);
+  return o as SkillFolderScope;
+}
+
+function checkKeysSkillFolderScope(o: any): void {
+  requireKeys(o, ["machineWide", "workspaceRoot"]);
 }
 
 export function encodePublicationReach(v: PublicationReach): string {
@@ -3692,7 +4189,13 @@ export function encodePublicationReach(v: PublicationReach): string {
 }
 
 export function decodePublicationReach(data: string): PublicationReach {
-  return JSON.parse(data) as PublicationReach;
+  const o: any = JSON.parse(data);
+  checkKeysPublicationReach(o);
+  return o as PublicationReach;
+}
+
+function checkKeysPublicationReach(o: any): void {
+  requireKeys(o, ["registries", "beyondThisMachine"]);
 }
 
 export function encodeWorkspaceEntityRef(v: WorkspaceEntityRef): string {
@@ -3704,7 +4207,13 @@ export function encodeWorkspaceEntityRef(v: WorkspaceEntityRef): string {
 }
 
 export function decodeWorkspaceEntityRef(data: string): WorkspaceEntityRef {
-  return JSON.parse(data) as WorkspaceEntityRef;
+  const o: any = JSON.parse(data);
+  checkKeysWorkspaceEntityRef(o);
+  return o as WorkspaceEntityRef;
+}
+
+function checkKeysWorkspaceEntityRef(o: any): void {
+  requireKeys(o, ["kind", "name", "file"]);
 }
 
 export function encodeSourcedEntityRef(v: SourcedEntityRef): string {
@@ -3717,7 +4226,13 @@ export function encodeSourcedEntityRef(v: SourcedEntityRef): string {
 }
 
 export function decodeSourcedEntityRef(data: string): SourcedEntityRef {
-  return JSON.parse(data) as SourcedEntityRef;
+  const o: any = JSON.parse(data);
+  checkKeysSourcedEntityRef(o);
+  return o as SourcedEntityRef;
+}
+
+function checkKeysSourcedEntityRef(o: any): void {
+  requireKeys(o, ["kind", "name", "file", "origin"]);
 }
 
 export function encodeSocketCandidacy(v: SocketCandidacy): string {
@@ -3731,7 +4246,14 @@ export function encodeSocketCandidacy(v: SocketCandidacy): string {
 }
 
 export function decodeSocketCandidacy(data: string): SocketCandidacy {
-  return JSON.parse(data) as SocketCandidacy;
+  const o: any = JSON.parse(data);
+  checkKeysSocketCandidacy(o);
+  return o as SocketCandidacy;
+}
+
+function checkKeysSocketCandidacy(o: any): void {
+  requireKeys(o, ["socket", "declaration", "selector", "required", "targets"]);
+  if (Array.isArray(o["targets"])) for (const e0 of o["targets"]) { if (e0 != null) checkKeysWorkspaceEntityRef(e0); }
 }
 
 export function encodeSlotCandidacy(v: SlotCandidacy): string {
@@ -3747,7 +4269,14 @@ export function encodeSlotCandidacy(v: SlotCandidacy): string {
 }
 
 export function decodeSlotCandidacy(data: string): SlotCandidacy {
-  return JSON.parse(data) as SlotCandidacy;
+  const o: any = JSON.parse(data);
+  checkKeysSlotCandidacy(o);
+  return o as SlotCandidacy;
+}
+
+function checkKeysSlotCandidacy(o: any): void {
+  requireKeys(o, ["slot", "selector", "required", "inject", "sensitive", "description", "candidates"]);
+  if (Array.isArray(o["candidates"])) for (const e0 of o["candidates"]) { if (e0 != null) checkKeysSourcedEntityRef(e0); }
 }
 
 export function encodeCatalogEntity(v: CatalogEntity): string {
@@ -3763,7 +4292,13 @@ export function encodeCatalogEntity(v: CatalogEntity): string {
 }
 
 export function decodeCatalogEntity(data: string): CatalogEntity {
-  return JSON.parse(data) as CatalogEntity;
+  const o: any = JSON.parse(data);
+  checkKeysCatalogEntity(o);
+  return o as CatalogEntity;
+}
+
+function checkKeysCatalogEntity(o: any): void {
+  requireKeys(o, ["kind", "name", "apiVersion", "description", "labels", "file", "origin"]);
 }
 
 export function encodeCompletionItem(v: CompletionItem): string {
@@ -3777,7 +4312,13 @@ export function encodeCompletionItem(v: CompletionItem): string {
 }
 
 export function decodeCompletionItem(data: string): CompletionItem {
-  return JSON.parse(data) as CompletionItem;
+  const o: any = JSON.parse(data);
+  checkKeysCompletionItem(o);
+  return o as CompletionItem;
+}
+
+function checkKeysCompletionItem(o: any): void {
+  requireKeys(o, ["label"]);
 }
 
 export function encodeMarkupContent(v: MarkupContent): string {
@@ -3788,7 +4329,13 @@ export function encodeMarkupContent(v: MarkupContent): string {
 }
 
 export function decodeMarkupContent(data: string): MarkupContent {
-  return JSON.parse(data) as MarkupContent;
+  const o: any = JSON.parse(data);
+  checkKeysMarkupContent(o);
+  return o as MarkupContent;
+}
+
+function checkKeysMarkupContent(o: any): void {
+  requireKeys(o, ["kind", "value"]);
 }
 
 export function encodeEntityKindDescriptor(v: EntityKindDescriptor): string {
@@ -3800,7 +4347,14 @@ export function encodeEntityKindDescriptor(v: EntityKindDescriptor): string {
 }
 
 export function decodeEntityKindDescriptor(data: string): EntityKindDescriptor {
-  return JSON.parse(data) as EntityKindDescriptor;
+  const o: any = JSON.parse(data);
+  checkKeysEntityKindDescriptor(o);
+  return o as EntityKindDescriptor;
+}
+
+function checkKeysEntityKindDescriptor(o: any): void {
+  requireKeys(o, ["kind", "documentKind", "acceptedBy"]);
+  if (o["acceptedBy"] != null) checkKeysEntityKindAcceptance(o["acceptedBy"]);
 }
 
 export function encodeEntityKindAcceptance(v: EntityKindAcceptance): string {
@@ -3812,7 +4366,13 @@ export function encodeEntityKindAcceptance(v: EntityKindAcceptance): string {
 }
 
 export function decodeEntityKindAcceptance(data: string): EntityKindAcceptance {
-  return JSON.parse(data) as EntityKindAcceptance;
+  const o: any = JSON.parse(data);
+  checkKeysEntityKindAcceptance(o);
+  return o as EntityKindAcceptance;
+}
+
+function checkKeysEntityKindAcceptance(o: any): void {
+  requireKeys(o, ["singleEntityValidation", "publication", "inspectionByName"]);
 }
 
 export function encodeRegistryTrust(v: RegistryTrust): string {
@@ -3826,7 +4386,13 @@ export function encodeRegistryTrust(v: RegistryTrust): string {
 }
 
 export function decodeRegistryTrust(data: string): RegistryTrust {
-  return JSON.parse(data) as RegistryTrust;
+  const o: any = JSON.parse(data);
+  checkKeysRegistryTrust(o);
+  return o as RegistryTrust;
+}
+
+function checkKeysRegistryTrust(o: any): void {
+  requireKeys(o, ["signaturesRequired"]);
 }
 
 export function encodeRegistry(v: Registry): string {
@@ -3840,7 +4406,14 @@ export function encodeRegistry(v: Registry): string {
 }
 
 export function decodeRegistry(data: string): Registry {
-  return JSON.parse(data) as Registry;
+  const o: any = JSON.parse(data);
+  checkKeysRegistry(o);
+  return o as Registry;
+}
+
+function checkKeysRegistry(o: any): void {
+  requireKeys(o, ["host", "default", "authState", "trust"]);
+  if (o["trust"] != null) checkKeysRegistryTrust(o["trust"]);
 }
 
 export function encodeTrustFetchOutcome(v: TrustFetchOutcome): string {
@@ -3856,7 +4429,13 @@ export function encodeTrustFetchOutcome(v: TrustFetchOutcome): string {
 }
 
 export function decodeTrustFetchOutcome(data: string): TrustFetchOutcome {
-  return JSON.parse(data) as TrustFetchOutcome;
+  const o: any = JSON.parse(data);
+  checkKeysTrustFetchOutcome(o);
+  return o as TrustFetchOutcome;
+}
+
+function checkKeysTrustFetchOutcome(o: any): void {
+  requireKeys(o, ["pinned"]);
 }
 
 export function encodeSkippedRepo(v: SkippedRepo): string {
@@ -3867,7 +4446,13 @@ export function encodeSkippedRepo(v: SkippedRepo): string {
 }
 
 export function decodeSkippedRepo(data: string): SkippedRepo {
-  return JSON.parse(data) as SkippedRepo;
+  const o: any = JSON.parse(data);
+  checkKeysSkippedRepo(o);
+  return o as SkippedRepo;
+}
+
+function checkKeysSkippedRepo(o: any): void {
+  requireKeys(o, ["repo", "reason"]);
 }
 
 export function encodeDeprecationNote(v: DeprecationNote): string {
@@ -3881,7 +4466,13 @@ export function encodeDeprecationNote(v: DeprecationNote): string {
 }
 
 export function decodeDeprecationNote(data: string): DeprecationNote {
-  return JSON.parse(data) as DeprecationNote;
+  const o: any = JSON.parse(data);
+  checkKeysDeprecationNote(o);
+  return o as DeprecationNote;
+}
+
+function checkKeysDeprecationNote(o: any): void {
+  requireKeys(o, ["repo", "version", "recorded"]);
 }
 
 export function encodeHostUpdate(v: HostUpdate): string {
@@ -3899,7 +4490,15 @@ export function encodeHostUpdate(v: HostUpdate): string {
 }
 
 export function decodeHostUpdate(data: string): HostUpdate {
-  return JSON.parse(data) as HostUpdate;
+  const o: any = JSON.parse(data);
+  checkKeysHostUpdate(o);
+  return o as HostUpdate;
+}
+
+function checkKeysHostUpdate(o: any): void {
+  requireKeys(o, ["host", "indexed", "deprecationsExamined", "deprecationsRecorded", "skipped", "deprecations", "readsRetried"]);
+  if (Array.isArray(o["skipped"])) for (const e0 of o["skipped"]) { if (e0 != null) checkKeysSkippedRepo(e0); }
+  if (Array.isArray(o["deprecations"])) for (const e0 of o["deprecations"]) { if (e0 != null) checkKeysDeprecationNote(e0); }
 }
 
 export function encodePublishedVersion(v: PublishedVersion): string {
@@ -3913,7 +4512,14 @@ export function encodePublishedVersion(v: PublishedVersion): string {
 }
 
 export function decodePublishedVersion(data: string): PublishedVersion {
-  return JSON.parse(data) as PublishedVersion;
+  const o: any = JSON.parse(data);
+  checkKeysPublishedVersion(o);
+  return o as PublishedVersion;
+}
+
+function checkKeysPublishedVersion(o: any): void {
+  requireKeys(o, ["version", "manifestDigest"]);
+  if (o["signer"] != null) checkKeysVerifiedSignature(o["signer"]);
 }
 
 export function encodeVerifiedSignature(v: VerifiedSignature): string {
@@ -3926,7 +4532,13 @@ export function encodeVerifiedSignature(v: VerifiedSignature): string {
 }
 
 export function decodeVerifiedSignature(data: string): VerifiedSignature {
-  return JSON.parse(data) as VerifiedSignature;
+  const o: any = JSON.parse(data);
+  checkKeysVerifiedSignature(o);
+  return o as VerifiedSignature;
+}
+
+function checkKeysVerifiedSignature(o: any): void {
+  requireKeys(o, ["bundleDigest", "mode"]);
 }
 
 export function encodeRegistrySearchRecord(v: RegistrySearchRecord): string {
@@ -3950,7 +4562,14 @@ export function encodeRegistrySearchRecord(v: RegistrySearchRecord): string {
 }
 
 export function decodeRegistrySearchRecord(data: string): RegistrySearchRecord {
-  return JSON.parse(data) as RegistrySearchRecord;
+  const o: any = JSON.parse(data);
+  checkKeysRegistrySearchRecord(o);
+  return o as RegistrySearchRecord;
+}
+
+function checkKeysRegistrySearchRecord(o: any): void {
+  requireKeys(o, ["uri", "name", "version"]);
+  if (Array.isArray(o["published"])) for (const e0 of o["published"]) { if (e0 != null) checkKeysPublishedVersion(e0); }
 }
 
 export function encodeRegistrySearchIndex(v: RegistrySearchIndex): string {
@@ -3961,7 +4580,13 @@ export function encodeRegistrySearchIndex(v: RegistrySearchIndex): string {
 }
 
 export function decodeRegistrySearchIndex(data: string): RegistrySearchIndex {
-  return JSON.parse(data) as RegistrySearchIndex;
+  const o: any = JSON.parse(data);
+  checkKeysRegistrySearchIndex(o);
+  return o as RegistrySearchIndex;
+}
+
+function checkKeysRegistrySearchIndex(o: any): void {
+  requireKeys(o, ["host"]);
 }
 
 export function encodeEffectiveConfigurationSetting(v: EffectiveConfigurationSetting): string {
@@ -3973,7 +4598,13 @@ export function encodeEffectiveConfigurationSetting(v: EffectiveConfigurationSet
 }
 
 export function decodeEffectiveConfigurationSetting(data: string): EffectiveConfigurationSetting {
-  return JSON.parse(data) as EffectiveConfigurationSetting;
+  const o: any = JSON.parse(data);
+  checkKeysEffectiveConfigurationSetting(o);
+  return o as EffectiveConfigurationSetting;
+}
+
+function checkKeysEffectiveConfigurationSetting(o: any): void {
+  requireKeys(o, ["field", "value", "source"]);
 }
 
 export function encodeImportedFile(v: ImportedFile): string {
@@ -3984,7 +4615,13 @@ export function encodeImportedFile(v: ImportedFile): string {
 }
 
 export function decodeImportedFile(data: string): ImportedFile {
-  return JSON.parse(data) as ImportedFile;
+  const o: any = JSON.parse(data);
+  checkKeysImportedFile(o);
+  return o as ImportedFile;
+}
+
+function checkKeysImportedFile(o: any): void {
+  requireKeys(o, ["path", "content"]);
 }
 
 export function encodeImportDrift(v: ImportDrift): string {
@@ -3996,7 +4633,13 @@ export function encodeImportDrift(v: ImportDrift): string {
 }
 
 export function decodeImportDrift(data: string): ImportDrift {
-  return JSON.parse(data) as ImportDrift;
+  const o: any = JSON.parse(data);
+  checkKeysImportDrift(o);
+  return o as ImportDrift;
+}
+
+function checkKeysImportDrift(o: any): void {
+  requireKeys(o, ["change", "file", "key"]);
 }
 
 export function encodeImportOwed(v: ImportOwed): string {
@@ -4010,7 +4653,13 @@ export function encodeImportOwed(v: ImportOwed): string {
 }
 
 export function decodeImportOwed(data: string): ImportOwed {
-  return JSON.parse(data) as ImportOwed;
+  const o: any = JSON.parse(data);
+  checkKeysImportOwed(o);
+  return o as ImportOwed;
+}
+
+function checkKeysImportOwed(o: any): void {
+  requireKeys(o, ["file", "key", "question", "sensitive"]);
 }
 
 export function encodeImportAnswered(v: ImportAnswered): string {
@@ -4022,7 +4671,13 @@ export function encodeImportAnswered(v: ImportAnswered): string {
 }
 
 export function decodeImportAnswered(data: string): ImportAnswered {
-  return JSON.parse(data) as ImportAnswered;
+  const o: any = JSON.parse(data);
+  checkKeysImportAnswered(o);
+  return o as ImportAnswered;
+}
+
+function checkKeysImportAnswered(o: any): void {
+  requireKeys(o, ["file", "key", "answer"]);
 }
 
 export function encodeImportDiagnostic(v: ImportDiagnostic): string {
@@ -4034,7 +4689,13 @@ export function encodeImportDiagnostic(v: ImportDiagnostic): string {
 }
 
 export function decodeImportDiagnostic(data: string): ImportDiagnostic {
-  return JSON.parse(data) as ImportDiagnostic;
+  const o: any = JSON.parse(data);
+  checkKeysImportDiagnostic(o);
+  return o as ImportDiagnostic;
+}
+
+function checkKeysImportDiagnostic(o: any): void {
+  requireKeys(o, ["severity", "message"]);
 }
 
 export function encodeImportDecision(v: ImportDecision): string {
@@ -4048,7 +4709,16 @@ export function encodeImportDecision(v: ImportDecision): string {
 }
 
 export function decodeImportDecision(data: string): ImportDecision {
-  return JSON.parse(data) as ImportDecision;
+  const o: any = JSON.parse(data);
+  checkKeysImportDecision(o);
+  return o as ImportDecision;
+}
+
+function checkKeysImportDecision(o: any): void {
+  requireKeys(o, ["sourceNode"]);
+  if (o["sourceNode"] != null) checkKeysDecisionSourceNode(o["sourceNode"]);
+  if (Array.isArray(o["candidates"])) for (const e0 of o["candidates"]) { if (e0 != null) checkKeysImportCandidate(e0); }
+  if (o["chosen"] != null) checkKeysDecisionChoice(o["chosen"]);
 }
 
 export function encodeDecisionSourceNode(v: DecisionSourceNode): string {
@@ -4060,7 +4730,13 @@ export function encodeDecisionSourceNode(v: DecisionSourceNode): string {
 }
 
 export function decodeDecisionSourceNode(data: string): DecisionSourceNode {
-  return JSON.parse(data) as DecisionSourceNode;
+  const o: any = JSON.parse(data);
+  checkKeysDecisionSourceNode(o);
+  return o as DecisionSourceNode;
+}
+
+function checkKeysDecisionSourceNode(o: any): void {
+  requireKeys(o, ["id", "type", "paramsSummary"]);
 }
 
 export function encodeImportCandidate(v: ImportCandidate): string {
@@ -4073,7 +4749,14 @@ export function encodeImportCandidate(v: ImportCandidate): string {
 }
 
 export function decodeImportCandidate(data: string): ImportCandidate {
-  return JSON.parse(data) as ImportCandidate;
+  const o: any = JSON.parse(data);
+  checkKeysImportCandidate(o);
+  return o as ImportCandidate;
+}
+
+function checkKeysImportCandidate(o: any): void {
+  requireKeys(o, ["componentName", "score", "tier", "signals"]);
+  if (o["signals"] != null) checkKeysCandidateSignals(o["signals"]);
 }
 
 export function encodeCandidateSignals(v: CandidateSignals): string {
@@ -4087,7 +4770,13 @@ export function encodeCandidateSignals(v: CandidateSignals): string {
 }
 
 export function decodeCandidateSignals(data: string): CandidateSignals {
-  return JSON.parse(data) as CandidateSignals;
+  const o: any = JSON.parse(data);
+  checkKeysCandidateSignals(o);
+  return o as CandidateSignals;
+}
+
+function checkKeysCandidateSignals(o: any): void {
+  requireKeys(o, ["table", "category", "domainLabels", "shape", "name"]);
 }
 
 export function encodeDecisionChoice(v: DecisionChoice): string {
@@ -4099,7 +4788,13 @@ export function encodeDecisionChoice(v: DecisionChoice): string {
 }
 
 export function decodeDecisionChoice(data: string): DecisionChoice {
-  return JSON.parse(data) as DecisionChoice;
+  const o: any = JSON.parse(data);
+  checkKeysDecisionChoice(o);
+  return o as DecisionChoice;
+}
+
+function checkKeysDecisionChoice(o: any): void {
+  requireKeys(o, ["target", "mode", "tier"]);
 }
 
 export function encodeLintFileFindings(v: LintFileFindings): string {
@@ -4110,7 +4805,14 @@ export function encodeLintFileFindings(v: LintFileFindings): string {
 }
 
 export function decodeLintFileFindings(data: string): LintFileFindings {
-  return JSON.parse(data) as LintFileFindings;
+  const o: any = JSON.parse(data);
+  checkKeysLintFileFindings(o);
+  return o as LintFileFindings;
+}
+
+function checkKeysLintFileFindings(o: any): void {
+  requireKeys(o, ["file", "diagnostics"]);
+  if (Array.isArray(o["diagnostics"])) for (const e0 of o["diagnostics"]) { if (e0 != null) checkKeysDiagnostic(e0); }
 }
 
 export function encodePluginRetractionExclusion(v: PluginRetractionExclusion): string {
@@ -4121,7 +4823,13 @@ export function encodePluginRetractionExclusion(v: PluginRetractionExclusion): s
 }
 
 export function decodePluginRetractionExclusion(data: string): PluginRetractionExclusion {
-  return JSON.parse(data) as PluginRetractionExclusion;
+  const o: any = JSON.parse(data);
+  checkKeysPluginRetractionExclusion(o);
+  return o as PluginRetractionExclusion;
+}
+
+function checkKeysPluginRetractionExclusion(o: any): void {
+  requireKeys(o, ["version"]);
 }
 
 export function encodePluginRetractionProvenance(v: PluginRetractionProvenance): string {
@@ -4132,7 +4840,13 @@ export function encodePluginRetractionProvenance(v: PluginRetractionProvenance):
 }
 
 export function decodePluginRetractionProvenance(data: string): PluginRetractionProvenance {
-  return JSON.parse(data) as PluginRetractionProvenance;
+  const o: any = JSON.parse(data);
+  checkKeysPluginRetractionProvenance(o);
+  return o as PluginRetractionProvenance;
+}
+
+function checkKeysPluginRetractionProvenance(o: any): void {
+  requireKeys(o, ["source"]);
 }
 
 export function encodePluginRetraction(v: PluginRetraction): string {
@@ -4146,7 +4860,15 @@ export function encodePluginRetraction(v: PluginRetraction): string {
 }
 
 export function decodePluginRetraction(data: string): PluginRetraction {
-  return JSON.parse(data) as PluginRetraction;
+  const o: any = JSON.parse(data);
+  checkKeysPluginRetraction(o);
+  return o as PluginRetraction;
+}
+
+function checkKeysPluginRetraction(o: any): void {
+  requireKeys(o, ["reference"]);
+  if (Array.isArray(o["excluded"])) for (const e0 of o["excluded"]) { if (e0 != null) checkKeysPluginRetractionExclusion(e0); }
+  if (o["provenance"] != null) checkKeysPluginRetractionProvenance(o["provenance"]);
 }
 
 export function encodePluginGeneratedDocument(v: PluginGeneratedDocument): string {
@@ -4157,7 +4879,13 @@ export function encodePluginGeneratedDocument(v: PluginGeneratedDocument): strin
 }
 
 export function decodePluginGeneratedDocument(data: string): PluginGeneratedDocument {
-  return JSON.parse(data) as PluginGeneratedDocument;
+  const o: any = JSON.parse(data);
+  checkKeysPluginGeneratedDocument(o);
+  return o as PluginGeneratedDocument;
+}
+
+function checkKeysPluginGeneratedDocument(o: any): void {
+  requireKeys(o, ["path", "content"]);
 }
 
 export function encodePluginCommandFlag(v: PluginCommandFlag): string {
@@ -4171,7 +4899,13 @@ export function encodePluginCommandFlag(v: PluginCommandFlag): string {
 }
 
 export function decodePluginCommandFlag(data: string): PluginCommandFlag {
-  return JSON.parse(data) as PluginCommandFlag;
+  const o: any = JSON.parse(data);
+  checkKeysPluginCommandFlag(o);
+  return o as PluginCommandFlag;
+}
+
+function checkKeysPluginCommandFlag(o: any): void {
+  requireKeys(o, ["name"]);
 }
 
 export function encodePluginCLICommand(v: PluginCLICommand): string {
@@ -4183,7 +4917,14 @@ export function encodePluginCLICommand(v: PluginCLICommand): string {
 }
 
 export function decodePluginCLICommand(data: string): PluginCLICommand {
-  return JSON.parse(data) as PluginCLICommand;
+  const o: any = JSON.parse(data);
+  checkKeysPluginCLICommand(o);
+  return o as PluginCLICommand;
+}
+
+function checkKeysPluginCLICommand(o: any): void {
+  requireKeys(o, ["name"]);
+  if (Array.isArray(o["flags"])) for (const e0 of o["flags"]) { if (e0 != null) checkKeysPluginCommandFlag(e0); }
 }
 
 export function encodeConfigCapturedAttachment(v: ConfigCapturedAttachment): string {
@@ -4208,7 +4949,13 @@ export function encodeConfigCapturedSocket(v: ConfigCapturedSocket): string {
 }
 
 export function decodeConfigCapturedSocket(data: string): ConfigCapturedSocket {
-  return JSON.parse(data) as ConfigCapturedSocket;
+  const o: any = JSON.parse(data);
+  checkKeysConfigCapturedSocket(o);
+  return o as ConfigCapturedSocket;
+}
+
+function checkKeysConfigCapturedSocket(o: any): void {
+  requireKeys(o, ["socket", "field", "attachments"]);
 }
 
 export function encodeExplainErrorEntry(v: ExplainErrorEntry): string {
@@ -4219,7 +4966,13 @@ export function encodeExplainErrorEntry(v: ExplainErrorEntry): string {
 }
 
 export function decodeExplainErrorEntry(data: string): ExplainErrorEntry {
-  return JSON.parse(data) as ExplainErrorEntry;
+  const o: any = JSON.parse(data);
+  checkKeysExplainErrorEntry(o);
+  return o as ExplainErrorEntry;
+}
+
+function checkKeysExplainErrorEntry(o: any): void {
+  requireKeys(o, ["heading", "body"]);
 }
 
 export function encodeSignedArtifact(v: SignedArtifact): string {
@@ -4230,7 +4983,13 @@ export function encodeSignedArtifact(v: SignedArtifact): string {
 }
 
 export function decodeSignedArtifact(data: string): SignedArtifact {
-  return JSON.parse(data) as SignedArtifact;
+  const o: any = JSON.parse(data);
+  checkKeysSignedArtifact(o);
+  return o as SignedArtifact;
+}
+
+function checkKeysSignedArtifact(o: any): void {
+  requireKeys(o, ["reference", "digest"]);
 }
 
 export function encodeDeprecationMarked(v: DeprecationMarked): string {
@@ -4243,7 +5002,13 @@ export function encodeDeprecationMarked(v: DeprecationMarked): string {
 }
 
 export function decodeDeprecationMarked(data: string): DeprecationMarked {
-  return JSON.parse(data) as DeprecationMarked;
+  const o: any = JSON.parse(data);
+  checkKeysDeprecationMarked(o);
+  return o as DeprecationMarked;
+}
+
+function checkKeysDeprecationMarked(o: any): void {
+  requireKeys(o, ["reference", "severity", "issuedOn", "digest"]);
 }
 
 export function encodeInitializeResult(v: InitializeResult): string {
@@ -4257,7 +5022,14 @@ export function encodeInitializeResult(v: InitializeResult): string {
 }
 
 export function decodeInitializeResult(data: string): InitializeResult {
-  return JSON.parse(data) as InitializeResult;
+  const o: any = JSON.parse(data);
+  checkKeysInitializeResult(o);
+  return o as InitializeResult;
+}
+
+function checkKeysInitializeResult(o: any): void {
+  requireKeys(o, ["capabilities", "workspaceRoot", "configSource", "version"]);
+  if (o["capabilities"] != null) checkKeysServerCapabilities(o["capabilities"]);
 }
 
 export function encodeValidateResult(v: ValidateResult): string {
@@ -4268,7 +5040,14 @@ export function encodeValidateResult(v: ValidateResult): string {
 }
 
 export function decodeValidateResult(data: string): ValidateResult {
-  return JSON.parse(data) as ValidateResult;
+  const o: any = JSON.parse(data);
+  checkKeysValidateResult(o);
+  return o as ValidateResult;
+}
+
+function checkKeysValidateResult(o: any): void {
+  requireKeys(o, ["diagnostics"]);
+  if (Array.isArray(o["diagnostics"])) for (const e0 of o["diagnostics"]) { if (e0 != null) checkKeysDiagnostic(e0); }
 }
 
 export function encodeInvalidateResult(v: InvalidateResult): string {
@@ -4278,7 +5057,13 @@ export function encodeInvalidateResult(v: InvalidateResult): string {
 }
 
 export function decodeInvalidateResult(data: string): InvalidateResult {
-  return JSON.parse(data) as InvalidateResult;
+  const o: any = JSON.parse(data);
+  checkKeysInvalidateResult(o);
+  return o as InvalidateResult;
+}
+
+function checkKeysInvalidateResult(o: any): void {
+  requireKeys(o, ["invalidated"]);
 }
 
 export function encodeDiagnosticsResult(v: DiagnosticsResult): string {
@@ -4288,7 +5073,14 @@ export function encodeDiagnosticsResult(v: DiagnosticsResult): string {
 }
 
 export function decodeDiagnosticsResult(data: string): DiagnosticsResult {
-  return JSON.parse(data) as DiagnosticsResult;
+  const o: any = JSON.parse(data);
+  checkKeysDiagnosticsResult(o);
+  return o as DiagnosticsResult;
+}
+
+function checkKeysDiagnosticsResult(o: any): void {
+  requireKeys(o, ["diagnostics"]);
+  if (Array.isArray(o["diagnostics"])) for (const e0 of o["diagnostics"]) { if (e0 != null) checkKeysDiagnostic(e0); }
 }
 
 export function encodeIrGraphResult(v: IrGraphResult): string {
@@ -4298,7 +5090,13 @@ export function encodeIrGraphResult(v: IrGraphResult): string {
 }
 
 export function decodeIrGraphResult(data: string): IrGraphResult {
-  return JSON.parse(data) as IrGraphResult;
+  const o: any = JSON.parse(data);
+  checkKeysIrGraphResult(o);
+  return o as IrGraphResult;
+}
+
+function checkKeysIrGraphResult(o: any): void {
+  requireKeys(o, ["graph"]);
 }
 
 export function encodeBuildResult(v: BuildResult): string {
@@ -4311,7 +5109,15 @@ export function encodeBuildResult(v: BuildResult): string {
 }
 
 export function decodeBuildResult(data: string): BuildResult {
-  return JSON.parse(data) as BuildResult;
+  const o: any = JSON.parse(data);
+  checkKeysBuildResult(o);
+  return o as BuildResult;
+}
+
+function checkKeysBuildResult(o: any): void {
+  requireKeys(o, ["outputDirectory", "files"]);
+  if (Array.isArray(o["notices"])) for (const e0 of o["notices"]) { if (e0 != null) checkKeysBuildNotice(e0); }
+  if (o["dependencyResolution"] != null) checkKeysDependencyResolutionReport(o["dependencyResolution"]);
 }
 
 export function encodeBuildPreviewResult(v: BuildPreviewResult): string {
@@ -4323,7 +5129,14 @@ export function encodeBuildPreviewResult(v: BuildPreviewResult): string {
 }
 
 export function decodeBuildPreviewResult(data: string): BuildPreviewResult {
-  return JSON.parse(data) as BuildPreviewResult;
+  const o: any = JSON.parse(data);
+  checkKeysBuildPreviewResult(o);
+  return o as BuildPreviewResult;
+}
+
+function checkKeysBuildPreviewResult(o: any): void {
+  requireKeys(o, ["files"]);
+  if (Array.isArray(o["notices"])) for (const e0 of o["notices"]) { if (e0 != null) checkKeysBuildNotice(e0); }
 }
 
 export function encodeEntityDefinitionResult(v: EntityDefinitionResult): string {
@@ -4341,7 +5154,14 @@ export function encodeEntityDefinitionResult(v: EntityDefinitionResult): string 
 }
 
 export function decodeEntityDefinitionResult(data: string): EntityDefinitionResult {
-  return JSON.parse(data) as EntityDefinitionResult;
+  const o: any = JSON.parse(data);
+  checkKeysEntityDefinitionResult(o);
+  return o as EntityDefinitionResult;
+}
+
+function checkKeysEntityDefinitionResult(o: any): void {
+  requireKeys(o, ["kind", "name", "version", "file", "authoredLength", "definition"]);
+  if (o["published"] != null) checkKeysPublishedArtifact(o["published"]);
 }
 
 export function encodePublishedArtifact(v: PublishedArtifact): string {
@@ -4354,7 +5174,13 @@ export function encodePublishedArtifact(v: PublishedArtifact): string {
 }
 
 export function decodePublishedArtifact(data: string): PublishedArtifact {
-  return JSON.parse(data) as PublishedArtifact;
+  const o: any = JSON.parse(data);
+  checkKeysPublishedArtifact(o);
+  return o as PublishedArtifact;
+}
+
+function checkKeysPublishedArtifact(o: any): void {
+  requireKeys(o, ["reference", "archive", "mediaType", "manifestDigest"]);
 }
 
 export function encodeReleaseClosureResult(v: ReleaseClosureResult): string {
@@ -4372,7 +5198,16 @@ export function encodeReleaseClosureResult(v: ReleaseClosureResult): string {
 }
 
 export function decodeReleaseClosureResult(data: string): ReleaseClosureResult {
-  return JSON.parse(data) as ReleaseClosureResult;
+  const o: any = JSON.parse(data);
+  checkKeysReleaseClosureResult(o);
+  return o as ReleaseClosureResult;
+}
+
+function checkKeysReleaseClosureResult(o: any): void {
+  requireKeys(o, ["release", "aggregate", "manifest", "environment", "entities", "libraries", "plugins", "mappingDiagnostics", "deprecations"]);
+  if (Array.isArray(o["entities"])) for (const e0 of o["entities"]) { if (e0 != null) checkKeysClosureEntity(e0); }
+  if (Array.isArray(o["libraries"])) for (const e0 of o["libraries"]) { if (e0 != null) checkKeysClosureEntity(e0); }
+  if (Array.isArray(o["plugins"])) for (const e0 of o["plugins"]) { if (e0 != null) checkKeysClosureEntity(e0); }
 }
 
 export function encodeResolveDependenciesResult(v: ResolveDependenciesResult): string {
@@ -4392,7 +5227,17 @@ export function encodeResolveDependenciesResult(v: ResolveDependenciesResult): s
 }
 
 export function decodeResolveDependenciesResult(data: string): ResolveDependenciesResult {
-  return JSON.parse(data) as ResolveDependenciesResult;
+  const o: any = JSON.parse(data);
+  checkKeysResolveDependenciesResult(o);
+  return o as ResolveDependenciesResult;
+}
+
+function checkKeysResolveDependenciesResult(o: any): void {
+  requireKeys(o, ["lockfile", "entities", "libraries", "plugins", "sourceArtifacts", "trustedPlugins", "externalInputs"]);
+  if (Array.isArray(o["entities"])) for (const e0 of o["entities"]) { if (e0 != null) checkKeysClosureEntity(e0); }
+  if (Array.isArray(o["libraries"])) for (const e0 of o["libraries"]) { if (e0 != null) checkKeysClosureEntity(e0); }
+  if (Array.isArray(o["plugins"])) for (const e0 of o["plugins"]) { if (e0 != null) checkKeysClosureEntity(e0); }
+  if (o["toolchain"] != null) checkKeysToolchainReport(o["toolchain"]);
 }
 
 export function encodePinResult(v: PinResult): string {
@@ -4411,7 +5256,14 @@ export function encodePinResult(v: PinResult): string {
 }
 
 export function decodePinResult(data: string): PinResult {
-  return JSON.parse(data) as PinResult;
+  const o: any = JSON.parse(data);
+  checkKeysPinResult(o);
+  return o as PinResult;
+}
+
+function checkKeysPinResult(o: any): void {
+  requireKeys(o, ["entity", "kind", "name", "pinnable", "changed"]);
+  if (Array.isArray(o["pins"])) for (const e0 of o["pins"]) { if (e0 != null) checkKeysPinClassCount(e0); }
 }
 
 export function encodePinClassCount(v: PinClassCount): string {
@@ -4422,7 +5274,13 @@ export function encodePinClassCount(v: PinClassCount): string {
 }
 
 export function decodePinClassCount(data: string): PinClassCount {
-  return JSON.parse(data) as PinClassCount;
+  const o: any = JSON.parse(data);
+  checkKeysPinClassCount(o);
+  return o as PinClassCount;
+}
+
+function checkKeysPinClassCount(o: any): void {
+  requireKeys(o, ["class", "pins"]);
 }
 
 export function encodeCacheStatusResult(v: CacheStatusResult): string {
@@ -4437,7 +5295,16 @@ export function encodeCacheStatusResult(v: CacheStatusResult): string {
 }
 
 export function decodeCacheStatusResult(data: string): CacheStatusResult {
-  return JSON.parse(data) as CacheStatusResult;
+  const o: any = JSON.parse(data);
+  checkKeysCacheStatusResult(o);
+  return o as CacheStatusResult;
+}
+
+function checkKeysCacheStatusResult(o: any): void {
+  requireKeys(o, ["classes", "provenance", "totalCount", "totalSize", "totalSizeText", "scope"]);
+  if (Array.isArray(o["classes"])) for (const e0 of o["classes"]) { if (e0 != null) checkKeysCacheClass(e0); }
+  if (Array.isArray(o["provenance"])) for (const e0 of o["provenance"]) { if (e0 != null) checkKeysCacheProvenance(e0); }
+  if (o["scope"] != null) checkKeysCacheScope(o["scope"]);
 }
 
 export function encodeCachePruneResult(v: CachePruneResult): string {
@@ -4456,7 +5323,17 @@ export function encodeCachePruneResult(v: CachePruneResult): string {
 }
 
 export function decodeCachePruneResult(data: string): CachePruneResult {
-  return JSON.parse(data) as CachePruneResult;
+  const o: any = JSON.parse(data);
+  checkKeysCachePruneResult(o);
+  return o as CachePruneResult;
+}
+
+function checkKeysCachePruneResult(o: any): void {
+  requireKeys(o, ["removed", "heldOpen", "retainedCount", "reclaimedBytes", "reclaimedBytesText", "unattributedCount", "unattributedSize", "unattributedSizeText", "notPruneEligible", "scope"]);
+  if (Array.isArray(o["removed"])) for (const e0 of o["removed"]) { if (e0 != null) checkKeysCacheRemoval(e0); }
+  if (Array.isArray(o["heldOpen"])) for (const e0 of o["heldOpen"]) { if (e0 != null) checkKeysCacheRemoval(e0); }
+  if (Array.isArray(o["notPruneEligible"])) for (const e0 of o["notPruneEligible"]) { if (e0 != null) checkKeysCacheShortfall(e0); }
+  if (o["scope"] != null) checkKeysCacheScope(o["scope"]);
 }
 
 export function encodeCacheEvictResult(v: CacheEvictResult): string {
@@ -4477,7 +5354,16 @@ export function encodeCacheEvictResult(v: CacheEvictResult): string {
 }
 
 export function decodeCacheEvictResult(data: string): CacheEvictResult {
-  return JSON.parse(data) as CacheEvictResult;
+  const o: any = JSON.parse(data);
+  checkKeysCacheEvictResult(o);
+  return o as CacheEvictResult;
+}
+
+function checkKeysCacheEvictResult(o: any): void {
+  requireKeys(o, ["withinCapBefore", "removed", "heldOpen", "totalBefore", "totalBeforeText", "reclaimedBytes", "reclaimedBytesText", "remainingBytes", "remainingBytesText", "capBytes", "capBytesText", "scope"]);
+  if (Array.isArray(o["removed"])) for (const e0 of o["removed"]) { if (e0 != null) checkKeysCacheRemoval(e0); }
+  if (Array.isArray(o["heldOpen"])) for (const e0 of o["heldOpen"]) { if (e0 != null) checkKeysCacheRemoval(e0); }
+  if (o["scope"] != null) checkKeysCacheScope(o["scope"]);
 }
 
 export function encodeCacheClearResult(v: CacheClearResult): string {
@@ -4490,7 +5376,15 @@ export function encodeCacheClearResult(v: CacheClearResult): string {
 }
 
 export function decodeCacheClearResult(data: string): CacheClearResult {
-  return JSON.parse(data) as CacheClearResult;
+  const o: any = JSON.parse(data);
+  checkKeysCacheClearResult(o);
+  return o as CacheClearResult;
+}
+
+function checkKeysCacheClearResult(o: any): void {
+  requireKeys(o, ["cleared", "reclaimedBytes", "reclaimedBytesText", "scope"]);
+  if (Array.isArray(o["cleared"])) for (const e0 of o["cleared"]) { if (e0 != null) checkKeysCacheCleared(e0); }
+  if (o["scope"] != null) checkKeysCacheScope(o["scope"]);
 }
 
 export function encodeRegistryListResult(v: RegistryListResult): string {
@@ -4501,7 +5395,14 @@ export function encodeRegistryListResult(v: RegistryListResult): string {
 }
 
 export function decodeRegistryListResult(data: string): RegistryListResult {
-  return JSON.parse(data) as RegistryListResult;
+  const o: any = JSON.parse(data);
+  checkKeysRegistryListResult(o);
+  return o as RegistryListResult;
+}
+
+function checkKeysRegistryListResult(o: any): void {
+  requireKeys(o, ["registries", "credentialStateIsMachineWide"]);
+  if (Array.isArray(o["registries"])) for (const e0 of o["registries"]) { if (e0 != null) checkKeysRegistry(e0); }
 }
 
 export function encodeSearchResult(v: SearchResult): string {
@@ -4515,7 +5416,15 @@ export function encodeSearchResult(v: SearchResult): string {
 }
 
 export function decodeSearchResult(data: string): SearchResult {
-  return JSON.parse(data) as SearchResult;
+  const o: any = JSON.parse(data);
+  checkKeysSearchResult(o);
+  return o as SearchResult;
+}
+
+function checkKeysSearchResult(o: any): void {
+  requireKeys(o, ["records", "indexes", "missingIndexHosts", "stale", "registriesConfigured"]);
+  if (Array.isArray(o["records"])) for (const e0 of o["records"]) { if (e0 != null) checkKeysRegistrySearchRecord(e0); }
+  if (Array.isArray(o["indexes"])) for (const e0 of o["indexes"]) { if (e0 != null) checkKeysRegistrySearchIndex(e0); }
 }
 
 export function encodeRegistryAddResult(v: RegistryAddResult): string {
@@ -4527,7 +5436,15 @@ export function encodeRegistryAddResult(v: RegistryAddResult): string {
 }
 
 export function decodeRegistryAddResult(data: string): RegistryAddResult {
-  return JSON.parse(data) as RegistryAddResult;
+  const o: any = JSON.parse(data);
+  checkKeysRegistryAddResult(o);
+  return o as RegistryAddResult;
+}
+
+function checkKeysRegistryAddResult(o: any): void {
+  requireKeys(o, ["host", "scope", "trust"]);
+  if (o["scope"] != null) checkKeysConfigWriteScope(o["scope"]);
+  if (o["trust"] != null) checkKeysTrustFetchOutcome(o["trust"]);
 }
 
 export function encodeRegistryRemoveResult(v: RegistryRemoveResult): string {
@@ -4538,7 +5455,14 @@ export function encodeRegistryRemoveResult(v: RegistryRemoveResult): string {
 }
 
 export function decodeRegistryRemoveResult(data: string): RegistryRemoveResult {
-  return JSON.parse(data) as RegistryRemoveResult;
+  const o: any = JSON.parse(data);
+  checkKeysRegistryRemoveResult(o);
+  return o as RegistryRemoveResult;
+}
+
+function checkKeysRegistryRemoveResult(o: any): void {
+  requireKeys(o, ["host", "scope"]);
+  if (o["scope"] != null) checkKeysConfigWriteScope(o["scope"]);
 }
 
 export function encodeRegistryUpdateResult(v: RegistryUpdateResult): string {
@@ -4552,7 +5476,14 @@ export function encodeRegistryUpdateResult(v: RegistryUpdateResult): string {
 }
 
 export function decodeRegistryUpdateResult(data: string): RegistryUpdateResult {
-  return JSON.parse(data) as RegistryUpdateResult;
+  const o: any = JSON.parse(data);
+  checkKeysRegistryUpdateResult(o);
+  return o as RegistryUpdateResult;
+}
+
+function checkKeysRegistryUpdateResult(o: any): void {
+  requireKeys(o, ["hosts", "failed", "indexRoot", "registriesConfigured", "reachedRegistries"]);
+  if (Array.isArray(o["hosts"])) for (const e0 of o["hosts"]) { if (e0 != null) checkKeysHostUpdate(e0); }
 }
 
 export function encodeLogoutResult(v: LogoutResult): string {
@@ -4563,7 +5494,14 @@ export function encodeLogoutResult(v: LogoutResult): string {
 }
 
 export function decodeLogoutResult(data: string): LogoutResult {
-  return JSON.parse(data) as LogoutResult;
+  const o: any = JSON.parse(data);
+  checkKeysLogoutResult(o);
+  return o as LogoutResult;
+}
+
+function checkKeysLogoutResult(o: any): void {
+  requireKeys(o, ["registry", "scope"]);
+  if (o["scope"] != null) checkKeysCredentialStoreScope(o["scope"]);
 }
 
 export function encodePublishEntityResult(v: PublishEntityResult): string {
@@ -4588,7 +5526,15 @@ export function encodePublishEntityResult(v: PublishEntityResult): string {
 }
 
 export function decodePublishEntityResult(data: string): PublishEntityResult {
-  return JSON.parse(data) as PublishEntityResult;
+  const o: any = JSON.parse(data);
+  checkKeysPublishEntityResult(o);
+  return o as PublishEntityResult;
+}
+
+function checkKeysPublishEntityResult(o: any): void {
+  requireKeys(o, ["reference", "tag", "kind", "mediaType", "size", "sizeText", "digest", "signed", "alreadyPublished", "dryRun", "reach"]);
+  if (o["reach"] != null) checkKeysPublicationReach(o["reach"]);
+  if (o["pin"] != null) checkKeysPinResult(o["pin"]);
 }
 
 export function encodePublishArtifactResult(v: PublishArtifactResult): string {
@@ -4606,7 +5552,14 @@ export function encodePublishArtifactResult(v: PublishArtifactResult): string {
 }
 
 export function decodePublishArtifactResult(data: string): PublishArtifactResult {
-  return JSON.parse(data) as PublishArtifactResult;
+  const o: any = JSON.parse(data);
+  checkKeysPublishArtifactResult(o);
+  return o as PublishArtifactResult;
+}
+
+function checkKeysPublishArtifactResult(o: any): void {
+  requireKeys(o, ["reference", "tag", "mediaType", "size", "sizeText", "digest", "alreadyPublished", "dryRun", "reach"]);
+  if (o["reach"] != null) checkKeysPublicationReach(o["reach"]);
 }
 
 export function encodeSignArtifactsResult(v: SignArtifactsResult): string {
@@ -4617,7 +5570,15 @@ export function encodeSignArtifactsResult(v: SignArtifactsResult): string {
 }
 
 export function decodeSignArtifactsResult(data: string): SignArtifactsResult {
-  return JSON.parse(data) as SignArtifactsResult;
+  const o: any = JSON.parse(data);
+  checkKeysSignArtifactsResult(o);
+  return o as SignArtifactsResult;
+}
+
+function checkKeysSignArtifactsResult(o: any): void {
+  requireKeys(o, ["signed", "reach"]);
+  if (Array.isArray(o["signed"])) for (const e0 of o["signed"]) { if (e0 != null) checkKeysSignedArtifact(e0); }
+  if (o["reach"] != null) checkKeysPublicationReach(o["reach"]);
 }
 
 export function encodeDeprecateArtifactResult(v: DeprecateArtifactResult): string {
@@ -4628,7 +5589,15 @@ export function encodeDeprecateArtifactResult(v: DeprecateArtifactResult): strin
 }
 
 export function decodeDeprecateArtifactResult(data: string): DeprecateArtifactResult {
-  return JSON.parse(data) as DeprecateArtifactResult;
+  const o: any = JSON.parse(data);
+  checkKeysDeprecateArtifactResult(o);
+  return o as DeprecateArtifactResult;
+}
+
+function checkKeysDeprecateArtifactResult(o: any): void {
+  requireKeys(o, ["marked", "reach"]);
+  if (Array.isArray(o["marked"])) for (const e0 of o["marked"]) { if (e0 != null) checkKeysDeprecationMarked(e0); }
+  if (o["reach"] != null) checkKeysPublicationReach(o["reach"]);
 }
 
 export function encodeResolveResult(v: ResolveResult): string {
@@ -4638,7 +5607,13 @@ export function encodeResolveResult(v: ResolveResult): string {
 }
 
 export function decodeResolveResult(data: string): ResolveResult {
-  return JSON.parse(data) as ResolveResult;
+  const o: any = JSON.parse(data);
+  checkKeysResolveResult(o);
+  return o as ResolveResult;
+}
+
+function checkKeysResolveResult(o: any): void {
+  requireKeys(o, ["location"]);
 }
 
 export function encodeFindReferencesResult(v: FindReferencesResult): string {
@@ -4648,7 +5623,14 @@ export function encodeFindReferencesResult(v: FindReferencesResult): string {
 }
 
 export function decodeFindReferencesResult(data: string): FindReferencesResult {
-  return JSON.parse(data) as FindReferencesResult;
+  const o: any = JSON.parse(data);
+  checkKeysFindReferencesResult(o);
+  return o as FindReferencesResult;
+}
+
+function checkKeysFindReferencesResult(o: any): void {
+  requireKeys(o, ["locations"]);
+  if (Array.isArray(o["locations"])) for (const e0 of o["locations"]) { if (e0 != null) checkKeysLocation(e0); }
 }
 
 export function encodeFindImplementationsResult(v: FindImplementationsResult): string {
@@ -4658,7 +5640,14 @@ export function encodeFindImplementationsResult(v: FindImplementationsResult): s
 }
 
 export function decodeFindImplementationsResult(data: string): FindImplementationsResult {
-  return JSON.parse(data) as FindImplementationsResult;
+  const o: any = JSON.parse(data);
+  checkKeysFindImplementationsResult(o);
+  return o as FindImplementationsResult;
+}
+
+function checkKeysFindImplementationsResult(o: any): void {
+  requireKeys(o, ["locations"]);
+  if (Array.isArray(o["locations"])) for (const e0 of o["locations"]) { if (e0 != null) checkKeysLocation(e0); }
 }
 
 export function encodeHoverResult(v: HoverResult): string {
@@ -4668,7 +5657,13 @@ export function encodeHoverResult(v: HoverResult): string {
 }
 
 export function decodeHoverResult(data: string): HoverResult {
-  return JSON.parse(data) as HoverResult;
+  const o: any = JSON.parse(data);
+  checkKeysHoverResult(o);
+  return o as HoverResult;
+}
+
+function checkKeysHoverResult(o: any): void {
+  requireKeys(o, ["contents"]);
 }
 
 export function encodeCompletionResult(v: CompletionResult): string {
@@ -4678,7 +5673,14 @@ export function encodeCompletionResult(v: CompletionResult): string {
 }
 
 export function decodeCompletionResult(data: string): CompletionResult {
-  return JSON.parse(data) as CompletionResult;
+  const o: any = JSON.parse(data);
+  checkKeysCompletionResult(o);
+  return o as CompletionResult;
+}
+
+function checkKeysCompletionResult(o: any): void {
+  requireKeys(o, ["items"]);
+  if (Array.isArray(o["items"])) for (const e0 of o["items"]) { if (e0 != null) checkKeysCompletionItem(e0); }
 }
 
 export function encodeCatalogIndexResult(v: CatalogIndexResult): string {
@@ -4690,7 +5692,14 @@ export function encodeCatalogIndexResult(v: CatalogIndexResult): string {
 }
 
 export function decodeCatalogIndexResult(data: string): CatalogIndexResult {
-  return JSON.parse(data) as CatalogIndexResult;
+  const o: any = JSON.parse(data);
+  checkKeysCatalogIndexResult(o);
+  return o as CatalogIndexResult;
+}
+
+function checkKeysCatalogIndexResult(o: any): void {
+  requireKeys(o, ["entities", "unreadLinkedDirs", "unreadLinkedFiles"]);
+  if (Array.isArray(o["entities"])) for (const e0 of o["entities"]) { if (e0 != null) checkKeysCatalogEntity(e0); }
 }
 
 export function encodeAttachCandidatesResult(v: AttachCandidatesResult): string {
@@ -4705,7 +5714,15 @@ export function encodeAttachCandidatesResult(v: AttachCandidatesResult): string 
 }
 
 export function decodeAttachCandidatesResult(data: string): AttachCandidatesResult {
-  return JSON.parse(data) as AttachCandidatesResult;
+  const o: any = JSON.parse(data);
+  checkKeysAttachCandidatesResult(o);
+  return o as AttachCandidatesResult;
+}
+
+function checkKeysAttachCandidatesResult(o: any): void {
+  requireKeys(o, ["node", "nodeLabels", "labelSource", "candidates"]);
+  if (Array.isArray(o["candidates"])) for (const e0 of o["candidates"]) { if (e0 != null) checkKeysSourcedEntityRef(e0); }
+  if (Array.isArray(o["slots"])) for (const e0 of o["slots"]) { if (e0 != null) checkKeysSlotCandidacy(e0); }
 }
 
 export function encodeConnectionCandidatesResult(v: ConnectionCandidatesResult): string {
@@ -4717,7 +5734,14 @@ export function encodeConnectionCandidatesResult(v: ConnectionCandidatesResult):
 }
 
 export function decodeConnectionCandidatesResult(data: string): ConnectionCandidatesResult {
-  return JSON.parse(data) as ConnectionCandidatesResult;
+  const o: any = JSON.parse(data);
+  checkKeysConnectionCandidatesResult(o);
+  return o as ConnectionCandidatesResult;
+}
+
+function checkKeysConnectionCandidatesResult(o: any): void {
+  requireKeys(o, ["node", "adHocSocketsAccepted", "sockets"]);
+  if (Array.isArray(o["sockets"])) for (const e0 of o["sockets"]) { if (e0 != null) checkKeysSocketCandidacy(e0); }
 }
 
 export function encodeInsertionPointResult(v: InsertionPointResult): string {
@@ -4736,7 +5760,14 @@ export function encodeInsertionPointResult(v: InsertionPointResult): string {
 }
 
 export function decodeInsertionPointResult(data: string): InsertionPointResult {
-  return JSON.parse(data) as InsertionPointResult;
+  const o: any = JSON.parse(data);
+  checkKeysInsertionPointResult(o);
+  return o as InsertionPointResult;
+}
+
+function checkKeysInsertionPointResult(o: any): void {
+  requireKeys(o, ["file", "container", "positionEncoding", "position", "precededByLineBreak", "missingContainerKeys", "entryIndent", "indentStep", "indentStepMeasured", "entryShape"]);
+  if (o["position"] != null) checkKeysPosition(o["position"]);
 }
 
 export function encodeAttachmentContainerResult(v: AttachmentContainerResult): string {
@@ -4748,7 +5779,13 @@ export function encodeAttachmentContainerResult(v: AttachmentContainerResult): s
 }
 
 export function decodeAttachmentContainerResult(data: string): AttachmentContainerResult {
-  return JSON.parse(data) as AttachmentContainerResult;
+  const o: any = JSON.parse(data);
+  checkKeysAttachmentContainerResult(o);
+  return o as AttachmentContainerResult;
+}
+
+function checkKeysAttachmentContainerResult(o: any): void {
+  requireKeys(o, ["node", "file", "container"]);
 }
 
 export function encodeConnectionAtPositionResult(v: ConnectionAtPositionResult): string {
@@ -4760,7 +5797,14 @@ export function encodeConnectionAtPositionResult(v: ConnectionAtPositionResult):
 }
 
 export function decodeConnectionAtPositionResult(data: string): ConnectionAtPositionResult {
-  return JSON.parse(data) as ConnectionAtPositionResult;
+  const o: any = JSON.parse(data);
+  checkKeysConnectionAtPositionResult(o);
+  return o as ConnectionAtPositionResult;
+}
+
+function checkKeysConnectionAtPositionResult(o: any): void {
+  if (o === null || typeof o !== "object") return;
+  if (o["connection"] != null) checkKeysConnectionCoordinate(o["connection"]);
 }
 
 export function encodeReleaseCandidatesResult(v: ReleaseCandidatesResult): string {
@@ -4773,7 +5817,13 @@ export function encodeReleaseCandidatesResult(v: ReleaseCandidatesResult): strin
 }
 
 export function decodeReleaseCandidatesResult(data: string): ReleaseCandidatesResult {
-  return JSON.parse(data) as ReleaseCandidatesResult;
+  const o: any = JSON.parse(data);
+  checkKeysReleaseCandidatesResult(o);
+  return o as ReleaseCandidatesResult;
+}
+
+function checkKeysReleaseCandidatesResult(o: any): void {
+  requireKeys(o, ["releases", "lockfiles", "unreadLinkedDirs", "unreadLinkedFiles"]);
 }
 
 export function encodeActiveReleaseResult(v: ActiveReleaseResult): string {
@@ -4786,7 +5836,13 @@ export function encodeActiveReleaseResult(v: ActiveReleaseResult): string {
 }
 
 export function decodeActiveReleaseResult(data: string): ActiveReleaseResult {
-  return JSON.parse(data) as ActiveReleaseResult;
+  const o: any = JSON.parse(data);
+  checkKeysActiveReleaseResult(o);
+  return o as ActiveReleaseResult;
+}
+
+function checkKeysActiveReleaseResult(o: any): void {
+  requireKeys(o, ["release"]);
 }
 
 export function encodeEditDocumentResult(v: EditDocumentResult): string {
@@ -4801,7 +5857,13 @@ export function encodeEditDocumentResult(v: EditDocumentResult): string {
 }
 
 export function decodeEditDocumentResult(data: string): EditDocumentResult {
-  return JSON.parse(data) as EditDocumentResult;
+  const o: any = JSON.parse(data);
+  checkKeysEditDocumentResult(o);
+  return o as EditDocumentResult;
+}
+
+function checkKeysEditDocumentResult(o: any): void {
+  requireKeys(o, ["file", "edit", "container", "createdContainers", "written", "content"]);
 }
 
 export function encodeEffectiveConfigurationResult(v: EffectiveConfigurationResult): string {
@@ -4812,7 +5874,14 @@ export function encodeEffectiveConfigurationResult(v: EffectiveConfigurationResu
 }
 
 export function decodeEffectiveConfigurationResult(data: string): EffectiveConfigurationResult {
-  return JSON.parse(data) as EffectiveConfigurationResult;
+  const o: any = JSON.parse(data);
+  checkKeysEffectiveConfigurationResult(o);
+  return o as EffectiveConfigurationResult;
+}
+
+function checkKeysEffectiveConfigurationResult(o: any): void {
+  requireKeys(o, ["layers", "settings"]);
+  if (Array.isArray(o["settings"])) for (const e0 of o["settings"]) { if (e0 != null) checkKeysEffectiveConfigurationSetting(e0); }
 }
 
 export function encodeConfigInitResult(v: ConfigInitResult): string {
@@ -4827,7 +5896,15 @@ export function encodeConfigInitResult(v: ConfigInitResult): string {
 }
 
 export function decodeConfigInitResult(data: string): ConfigInitResult {
-  return JSON.parse(data) as ConfigInitResult;
+  const o: any = JSON.parse(data);
+  checkKeysConfigInitResult(o);
+  return o as ConfigInitResult;
+}
+
+function checkKeysConfigInitResult(o: any): void {
+  requireKeys(o, ["host", "scope", "trust", "written"]);
+  if (o["scope"] != null) checkKeysConfigWriteScope(o["scope"]);
+  if (o["trust"] != null) checkKeysTrustFetchOutcome(o["trust"]);
 }
 
 export function encodeConfigCaptureResult(v: ConfigCaptureResult): string {
@@ -4841,7 +5918,14 @@ export function encodeConfigCaptureResult(v: ConfigCaptureResult): string {
 }
 
 export function decodeConfigCaptureResult(data: string): ConfigCaptureResult {
-  return JSON.parse(data) as ConfigCaptureResult;
+  const o: any = JSON.parse(data);
+  checkKeysConfigCaptureResult(o);
+  return o as ConfigCaptureResult;
+}
+
+function checkKeysConfigCaptureResult(o: any): void {
+  requireKeys(o, ["configFile", "workspaceRoot", "captured", "sockets", "catalogDirs"]);
+  if (Array.isArray(o["sockets"])) for (const e0 of o["sockets"]) { if (e0 != null) checkKeysConfigCapturedSocket(e0); }
 }
 
 export function encodeImportResult(v: ImportResult): string {
@@ -4859,7 +5943,18 @@ export function encodeImportResult(v: ImportResult): string {
 }
 
 export function decodeImportResult(data: string): ImportResult {
-  return JSON.parse(data) as ImportResult;
+  const o: any = JSON.parse(data);
+  checkKeysImportResult(o);
+  return o as ImportResult;
+}
+
+function checkKeysImportResult(o: any): void {
+  requireKeys(o, ["format", "outputDir", "written", "files", "drift", "diagnostics", "decisions", "halted"]);
+  if (Array.isArray(o["files"])) for (const e0 of o["files"]) { if (e0 != null) checkKeysImportedFile(e0); }
+  if (Array.isArray(o["drift"])) for (const e0 of o["drift"]) { if (e0 != null) checkKeysImportDrift(e0); }
+  if (Array.isArray(o["diagnostics"])) for (const e0 of o["diagnostics"]) { if (e0 != null) checkKeysImportDiagnostic(e0); }
+  if (Array.isArray(o["decisions"])) for (const e0 of o["decisions"]) { if (e0 != null) checkKeysImportDecision(e0); }
+  if (Array.isArray(o["owed"])) for (const e0 of o["owed"]) { if (e0 != null) checkKeysImportOwed(e0); }
 }
 
 export function encodeScaffoldEntityResult(v: ScaffoldEntityResult): string {
@@ -4876,7 +5971,14 @@ export function encodeScaffoldEntityResult(v: ScaffoldEntityResult): string {
 }
 
 export function decodeScaffoldEntityResult(data: string): ScaffoldEntityResult {
-  return JSON.parse(data) as ScaffoldEntityResult;
+  const o: any = JSON.parse(data);
+  checkKeysScaffoldEntityResult(o);
+  return o as ScaffoldEntityResult;
+}
+
+function checkKeysScaffoldEntityResult(o: any): void {
+  if (o === null || typeof o !== "object") return;
+  if (Array.isArray(o["examples"])) for (const e0 of o["examples"]) { if (e0 != null) checkKeysScaffoldExample(e0); }
 }
 
 export function encodeScaffoldExample(v: ScaffoldExample): string {
@@ -4888,7 +5990,13 @@ export function encodeScaffoldExample(v: ScaffoldExample): string {
 }
 
 export function decodeScaffoldExample(data: string): ScaffoldExample {
-  return JSON.parse(data) as ScaffoldExample;
+  const o: any = JSON.parse(data);
+  checkKeysScaffoldExample(o);
+  return o as ScaffoldExample;
+}
+
+function checkKeysScaffoldExample(o: any): void {
+  requireKeys(o, ["name", "level", "summary"]);
 }
 
 export function encodeLintResult(v: LintResult): string {
@@ -4907,7 +6015,15 @@ export function encodeLintResult(v: LintResult): string {
 }
 
 export function decodeLintResult(data: string): LintResult {
-  return JSON.parse(data) as LintResult;
+  const o: any = JSON.parse(data);
+  checkKeysLintResult(o);
+  return o as LintResult;
+}
+
+function checkKeysLintResult(o: any): void {
+  requireKeys(o, ["checked", "findings", "errors", "warnings", "infos", "files", "halted"]);
+  if (Array.isArray(o["files"])) for (const e0 of o["files"]) { if (e0 != null) checkKeysLintFileFindings(e0); }
+  if (Array.isArray(o["passes"])) for (const e0 of o["passes"]) { if (e0 != null) checkKeysLintPass(e0); }
 }
 
 export function encodeLintPass(v: LintPass): string {
@@ -4924,7 +6040,14 @@ export function encodeLintPass(v: LintPass): string {
 }
 
 export function decodeLintPass(data: string): LintPass {
-  return JSON.parse(data) as LintPass;
+  const o: any = JSON.parse(data);
+  checkKeysLintPass(o);
+  return o as LintPass;
+}
+
+function checkKeysLintPass(o: any): void {
+  requireKeys(o, ["releases", "catalogDirs", "checked", "findings", "errors", "warnings", "infos", "files"]);
+  if (Array.isArray(o["files"])) for (const e0 of o["files"]) { if (e0 != null) checkKeysLintFileFindings(e0); }
 }
 
 export function encodePluginAddResult(v: PluginAddResult): string {
@@ -4943,7 +6066,15 @@ export function encodePluginAddResult(v: PluginAddResult): string {
 }
 
 export function decodePluginAddResult(data: string): PluginAddResult {
-  return JSON.parse(data) as PluginAddResult;
+  const o: any = JSON.parse(data);
+  checkKeysPluginAddResult(o);
+  return o as PluginAddResult;
+}
+
+function checkKeysPluginAddResult(o: any): void {
+  requireKeys(o, ["type", "scope", "written"]);
+  if (o["scope"] != null) checkKeysPluginWriteScope(o["scope"]);
+  if (o["retraction"] != null) checkKeysPluginRetraction(o["retraction"]);
 }
 
 export function encodePluginRemoveResult(v: PluginRemoveResult): string {
@@ -4955,7 +6086,14 @@ export function encodePluginRemoveResult(v: PluginRemoveResult): string {
 }
 
 export function decodePluginRemoveResult(data: string): PluginRemoveResult {
-  return JSON.parse(data) as PluginRemoveResult;
+  const o: any = JSON.parse(data);
+  checkKeysPluginRemoveResult(o);
+  return o as PluginRemoveResult;
+}
+
+function checkKeysPluginRemoveResult(o: any): void {
+  requireKeys(o, ["type", "query", "scope"]);
+  if (o["scope"] != null) checkKeysPluginWriteScope(o["scope"]);
 }
 
 export function encodePluginSyncResult(v: PluginSyncResult): string {
@@ -4968,7 +6106,14 @@ export function encodePluginSyncResult(v: PluginSyncResult): string {
 }
 
 export function decodePluginSyncResult(data: string): PluginSyncResult {
-  return JSON.parse(data) as PluginSyncResult;
+  const o: any = JSON.parse(data);
+  checkKeysPluginSyncResult(o);
+  return o as PluginSyncResult;
+}
+
+function checkKeysPluginSyncResult(o: any): void {
+  requireKeys(o, ["entity", "hostFunctions", "commands", "changed"]);
+  if (Array.isArray(o["commands"])) for (const e0 of o["commands"]) { if (e0 != null) checkKeysPluginCLICommand(e0); }
 }
 
 export function encodePluginGenCatalogResult(v: PluginGenCatalogResult): string {
@@ -4980,7 +6125,14 @@ export function encodePluginGenCatalogResult(v: PluginGenCatalogResult): string 
 }
 
 export function decodePluginGenCatalogResult(data: string): PluginGenCatalogResult {
-  return JSON.parse(data) as PluginGenCatalogResult;
+  const o: any = JSON.parse(data);
+  checkKeysPluginGenCatalogResult(o);
+  return o as PluginGenCatalogResult;
+}
+
+function checkKeysPluginGenCatalogResult(o: any): void {
+  requireKeys(o, ["dryRun"]);
+  if (Array.isArray(o["documents"])) for (const e0 of o["documents"]) { if (e0 != null) checkKeysPluginGeneratedDocument(e0); }
 }
 
 export function encodeExplainErrorResult(v: ExplainErrorResult): string {
@@ -4995,7 +6147,14 @@ export function encodeExplainErrorResult(v: ExplainErrorResult): string {
 }
 
 export function decodeExplainErrorResult(data: string): ExplainErrorResult {
-  return JSON.parse(data) as ExplainErrorResult;
+  const o: any = JSON.parse(data);
+  checkKeysExplainErrorResult(o);
+  return o as ExplainErrorResult;
+}
+
+function checkKeysExplainErrorResult(o: any): void {
+  requireKeys(o, ["shortCode", "code", "message", "reference"]);
+  if (Array.isArray(o["entries"])) for (const e0 of o["entries"]) { if (e0 != null) checkKeysExplainErrorEntry(e0); }
 }
 
 export function encodeGetSchemaResult(v: GetSchemaResult): string {
@@ -5008,7 +6167,14 @@ export function encodeGetSchemaResult(v: GetSchemaResult): string {
 }
 
 export function decodeGetSchemaResult(data: string): GetSchemaResult {
-  return JSON.parse(data) as GetSchemaResult;
+  const o: any = JSON.parse(data);
+  checkKeysGetSchemaResult(o);
+  return o as GetSchemaResult;
+}
+
+function checkKeysGetSchemaResult(o: any): void {
+  if (o === null || typeof o !== "object") return;
+  if (Array.isArray(o["entityKinds"])) for (const e0 of o["entityKinds"]) { if (e0 != null) checkKeysEntityKindDescriptor(e0); }
 }
 
 export function encodeSkillsInstallResult(v: SkillsInstallResult): string {
@@ -5020,7 +6186,15 @@ export function encodeSkillsInstallResult(v: SkillsInstallResult): string {
 }
 
 export function decodeSkillsInstallResult(data: string): SkillsInstallResult {
-  return JSON.parse(data) as SkillsInstallResult;
+  const o: any = JSON.parse(data);
+  checkKeysSkillsInstallResult(o);
+  return o as SkillsInstallResult;
+}
+
+function checkKeysSkillsInstallResult(o: any): void {
+  requireKeys(o, ["skill", "installed", "scope"]);
+  if (Array.isArray(o["installed"])) for (const e0 of o["installed"]) { if (e0 != null) checkKeysSkillsInstalledFolder(e0); }
+  if (o["scope"] != null) checkKeysSkillFolderScope(o["scope"]);
 }
 
 export function encodeSkillsInstalledFolder(v: SkillsInstalledFolder): string {
@@ -5032,7 +6206,13 @@ export function encodeSkillsInstalledFolder(v: SkillsInstalledFolder): string {
 }
 
 export function decodeSkillsInstalledFolder(data: string): SkillsInstalledFolder {
-  return JSON.parse(data) as SkillsInstalledFolder;
+  const o: any = JSON.parse(data);
+  checkKeysSkillsInstalledFolder(o);
+  return o as SkillsInstalledFolder;
+}
+
+function checkKeysSkillsInstalledFolder(o: any): void {
+  requireKeys(o, ["agents", "folder", "replaced"]);
 }
 
 export function encodeSkillsListResult(v: SkillsListResult): string {
@@ -5043,7 +6223,15 @@ export function encodeSkillsListResult(v: SkillsListResult): string {
 }
 
 export function decodeSkillsListResult(data: string): SkillsListResult {
-  return JSON.parse(data) as SkillsListResult;
+  const o: any = JSON.parse(data);
+  checkKeysSkillsListResult(o);
+  return o as SkillsListResult;
+}
+
+function checkKeysSkillsListResult(o: any): void {
+  requireKeys(o, ["skills", "agents"]);
+  if (Array.isArray(o["skills"])) for (const e0 of o["skills"]) { if (e0 != null) checkKeysSkillsListedSkill(e0); }
+  if (Array.isArray(o["agents"])) for (const e0 of o["agents"]) { if (e0 != null) checkKeysSkillsListedAgent(e0); }
 }
 
 export function encodeSkillsListedSkill(v: SkillsListedSkill): string {
@@ -5054,7 +6242,13 @@ export function encodeSkillsListedSkill(v: SkillsListedSkill): string {
 }
 
 export function decodeSkillsListedSkill(data: string): SkillsListedSkill {
-  return JSON.parse(data) as SkillsListedSkill;
+  const o: any = JSON.parse(data);
+  checkKeysSkillsListedSkill(o);
+  return o as SkillsListedSkill;
+}
+
+function checkKeysSkillsListedSkill(o: any): void {
+  requireKeys(o, ["name", "description"]);
 }
 
 export function encodeSkillsListedAgent(v: SkillsListedAgent): string {
@@ -5067,6 +6261,12 @@ export function encodeSkillsListedAgent(v: SkillsListedAgent): string {
 }
 
 export function decodeSkillsListedAgent(data: string): SkillsListedAgent {
-  return JSON.parse(data) as SkillsListedAgent;
+  const o: any = JSON.parse(data);
+  checkKeysSkillsListedAgent(o);
+  return o as SkillsListedAgent;
+}
+
+function checkKeysSkillsListedAgent(o: any): void {
+  requireKeys(o, ["id", "name", "projectFolder", "userFolder"]);
 }
 

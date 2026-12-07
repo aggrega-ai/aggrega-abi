@@ -6,11 +6,11 @@
 // Regenerate with `go generate ./internal/tools/typegen` from the
 // aggrega-cli checkout.
 
-import { type Diagnostic, encodeDiagnostic } from "./diagnostic_gen.ts";
+import { type Diagnostic, encodeDiagnostic, decodeDiagnostic } from "./diagnostic_gen.ts";
 import { readJSONMembers, readOrderedObject, readJSONArray, readPlainObject, writeOrderedObject } from "./orderedmap_gen.ts";
 import {
   writeHead, writeInt, writeText, writeBytes, writeBool, writeFloat,
-  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec, duplicateKeyError,
+  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec, duplicateKeyError, requireKeys,
 } from "./cbor_gen.ts";
 import { appendCBORDiagnostic, decodeCBORDiagnosticFrom } from "./diagnostic_gen.ts";
 
@@ -540,7 +540,15 @@ export function decodeRenderNodeInput(data: string): RenderNodeInput {
       case "omits": o["omits"] = JSON.parse(raw); break;
     }
   });
+  checkKeysRenderNodeInput(o);
   return o as RenderNodeInput;
+}
+
+function checkKeysRenderNodeInput(o: any): void {
+  requireKeys(o, ["node", "context"]);
+  if (o["source_listing"] != null) checkKeysSourceListing(o["source_listing"]);
+  if (o["artifacts_projection"] != null) checkKeysArtifactsProjection(o["artifacts_projection"]);
+  if (Array.isArray(o["omits"])) for (const e0 of o["omits"]) { if (e0 != null) checkKeysOmitEntry(e0); }
 }
 
 export function encodeIRNodeProjection(v: IRNodeProjection): string {
@@ -588,7 +596,12 @@ export function decodeIRNodeProjection(data: string): IRNodeProjection {
       case "provenance": o["provenance"] = JSON.parse(raw); break;
     }
   });
+  checkKeysIRNodeProjection(o);
   return o as IRNodeProjection;
+}
+
+function checkKeysIRNodeProjection(o: any): void {
+  requireKeys(o, ["id", "type", "resolved_recipe", "provenance"]);
 }
 
 export function encodeNodeProvenance(v: NodeProvenance): string {
@@ -626,13 +639,20 @@ export function decodeRenderNodeOutput(data: string): RenderNodeOutput {
       case "derived_keys": o["derived_keys"] = readOrderedObject(raw, (r0) => JSON.parse(r0)); break;
       case "render_facts": o["render_facts"] = JSON.parse(raw); break;
       case "omitted": o["omitted"] = JSON.parse(raw); break;
-      case "diagnostics": o["diagnostics"] = JSON.parse(raw); break;
+      case "diagnostics": o["diagnostics"] = readJSONArray(raw, (r0) => decodeDiagnostic(r0)); break;
       case "error": o["error"] = JSON.parse(raw); break;
       case "condition_code": o["condition_code"] = JSON.parse(raw); break;
       case "condition_short_code": o["condition_short_code"] = JSON.parse(raw); break;
     }
   });
+  checkKeysRenderNodeOutput(o);
   return o as RenderNodeOutput;
+}
+
+function checkKeysRenderNodeOutput(o: any): void {
+  requireKeys(o, ["files"]);
+  if (Array.isArray(o["files"])) for (const e0 of o["files"]) { if (e0 != null) checkKeysRenderedFile(e0); }
+  if (Array.isArray(o["render_facts"])) for (const e0 of o["render_facts"]) { if (e0 != null) checkKeysRenderFact(e0); }
 }
 
 export function encodeValidateNodeOutput(v: ValidateNodeOutput): string {
@@ -645,7 +665,16 @@ export function encodeValidateNodeOutput(v: ValidateNodeOutput): string {
 }
 
 export function decodeValidateNodeOutput(data: string): ValidateNodeOutput {
-  return JSON.parse(data) as ValidateNodeOutput;
+  const o: any = {};
+  readJSONMembers(data, (k, raw) => {
+    switch (k) {
+      case "diagnostics": o["diagnostics"] = readJSONArray(raw, (r0) => decodeDiagnostic(r0)); break;
+      case "error": o["error"] = JSON.parse(raw); break;
+      case "condition_code": o["condition_code"] = JSON.parse(raw); break;
+      case "condition_short_code": o["condition_short_code"] = JSON.parse(raw); break;
+    }
+  });
+  return o as ValidateNodeOutput;
 }
 
 export function encodeRenderedFile(v: RenderedFile): string {
@@ -657,7 +686,13 @@ export function encodeRenderedFile(v: RenderedFile): string {
 }
 
 export function decodeRenderedFile(data: string): RenderedFile {
-  return JSON.parse(data) as RenderedFile;
+  const o: any = JSON.parse(data);
+  checkKeysRenderedFile(o);
+  return o as RenderedFile;
+}
+
+function checkKeysRenderedFile(o: any): void {
+  requireKeys(o, ["path", "content"]);
 }
 
 export function encodeRenderFact(v: RenderFact): string {
@@ -668,7 +703,13 @@ export function encodeRenderFact(v: RenderFact): string {
 }
 
 export function decodeRenderFact(data: string): RenderFact {
-  return JSON.parse(data) as RenderFact;
+  const o: any = JSON.parse(data);
+  checkKeysRenderFact(o);
+  return o as RenderFact;
+}
+
+function checkKeysRenderFact(o: any): void {
+  requireKeys(o, ["name", "value"]);
 }
 
 export function encodeOmitEntry(v: OmitEntry): string {
@@ -682,7 +723,13 @@ export function encodeOmitEntry(v: OmitEntry): string {
 }
 
 export function decodeOmitEntry(data: string): OmitEntry {
-  return JSON.parse(data) as OmitEntry;
+  const o: any = JSON.parse(data);
+  checkKeysOmitEntry(o);
+  return o as OmitEntry;
+}
+
+function checkKeysOmitEntry(o: any): void {
+  requireKeys(o, ["kind", "name"]);
 }
 
 export function encodeSourceFile(v: SourceFile): string {
@@ -693,7 +740,13 @@ export function encodeSourceFile(v: SourceFile): string {
 }
 
 export function decodeSourceFile(data: string): SourceFile {
-  return JSON.parse(data) as SourceFile;
+  const o: any = JSON.parse(data);
+  checkKeysSourceFile(o);
+  return o as SourceFile;
+}
+
+function checkKeysSourceFile(o: any): void {
+  requireKeys(o, ["path", "content"]);
 }
 
 export function encodeSourceProjection(v: SourceProjection): string {
@@ -703,7 +756,14 @@ export function encodeSourceProjection(v: SourceProjection): string {
 }
 
 export function decodeSourceProjection(data: string): SourceProjection {
-  return JSON.parse(data) as SourceProjection;
+  const o: any = JSON.parse(data);
+  checkKeysSourceProjection(o);
+  return o as SourceProjection;
+}
+
+function checkKeysSourceProjection(o: any): void {
+  requireKeys(o, ["files"]);
+  if (Array.isArray(o["files"])) for (const e0 of o["files"]) { if (e0 != null) checkKeysSourceFile(e0); }
 }
 
 export function encodeSourceEntry(v: SourceEntry): string {
@@ -714,7 +774,13 @@ export function encodeSourceEntry(v: SourceEntry): string {
 }
 
 export function decodeSourceEntry(data: string): SourceEntry {
-  return JSON.parse(data) as SourceEntry;
+  const o: any = JSON.parse(data);
+  checkKeysSourceEntry(o);
+  return o as SourceEntry;
+}
+
+function checkKeysSourceEntry(o: any): void {
+  requireKeys(o, ["path", "is_dir"]);
 }
 
 export function encodeSourceListing(v: SourceListing): string {
@@ -726,7 +792,14 @@ export function encodeSourceListing(v: SourceListing): string {
 }
 
 export function decodeSourceListing(data: string): SourceListing {
-  return JSON.parse(data) as SourceListing;
+  const o: any = JSON.parse(data);
+  checkKeysSourceListing(o);
+  return o as SourceListing;
+}
+
+function checkKeysSourceListing(o: any): void {
+  requireKeys(o, ["root", "entries"]);
+  if (Array.isArray(o["entries"])) for (const e0 of o["entries"]) { if (e0 != null) checkKeysSourceEntry(e0); }
 }
 
 export function encodeSourcePackRequest(v: SourcePackRequest): string {
@@ -737,7 +810,13 @@ export function encodeSourcePackRequest(v: SourcePackRequest): string {
 }
 
 export function decodeSourcePackRequest(data: string): SourcePackRequest {
-  return JSON.parse(data) as SourcePackRequest;
+  const o: any = JSON.parse(data);
+  checkKeysSourcePackRequest(o);
+  return o as SourcePackRequest;
+}
+
+function checkKeysSourcePackRequest(o: any): void {
+  requireKeys(o, ["op", "path"]);
 }
 
 export function encodeSourcePackResponse(v: SourcePackResponse): string {
@@ -749,7 +828,14 @@ export function encodeSourcePackResponse(v: SourcePackResponse): string {
 }
 
 export function decodeSourcePackResponse(data: string): SourcePackResponse {
-  return JSON.parse(data) as SourcePackResponse;
+  const o: any = JSON.parse(data);
+  checkKeysSourcePackResponse(o);
+  return o as SourcePackResponse;
+}
+
+function checkKeysSourcePackResponse(o: any): void {
+  if (o === null || typeof o !== "object") return;
+  if (o["source_projection"] != null) checkKeysSourceProjection(o["source_projection"]);
 }
 
 export function encodeSourceFileRequest(v: SourceFileRequest): string {
@@ -759,7 +845,13 @@ export function encodeSourceFileRequest(v: SourceFileRequest): string {
 }
 
 export function decodeSourceFileRequest(data: string): SourceFileRequest {
-  return JSON.parse(data) as SourceFileRequest;
+  const o: any = JSON.parse(data);
+  checkKeysSourceFileRequest(o);
+  return o as SourceFileRequest;
+}
+
+function checkKeysSourceFileRequest(o: any): void {
+  requireKeys(o, ["path"]);
 }
 
 export function encodeSourceFileResponse(v: SourceFileResponse): string {
@@ -803,7 +895,12 @@ export function decodeWorkloadProjection(data: string): WorkloadProjection {
       case "attachment_provides": o["attachment_provides"] = readPlainObject(raw, (r0) => readOrderedObject(r0, (r1) => JSON.parse(r1))); break;
     }
   });
+  checkKeysWorkloadProjection(o);
   return o as WorkloadProjection;
+}
+
+function checkKeysWorkloadProjection(o: any): void {
+  requireKeys(o, ["workload"]);
 }
 
 export function encodeArtifactsProjection(v: ArtifactsProjection): string {
@@ -813,7 +910,14 @@ export function encodeArtifactsProjection(v: ArtifactsProjection): string {
 }
 
 export function decodeArtifactsProjection(data: string): ArtifactsProjection {
-  return JSON.parse(data) as ArtifactsProjection;
+  const o: any = JSON.parse(data);
+  checkKeysArtifactsProjection(o);
+  return o as ArtifactsProjection;
+}
+
+function checkKeysArtifactsProjection(o: any): void {
+  requireKeys(o, ["entries"]);
+  if (Array.isArray(o["entries"])) for (const e0 of o["entries"]) { if (e0 != null) checkKeysArtifactProjectionEntry(e0); }
 }
 
 export function encodeArtifactProjectionEntry(v: ArtifactProjectionEntry): string {
@@ -828,7 +932,13 @@ export function encodeArtifactProjectionEntry(v: ArtifactProjectionEntry): strin
 }
 
 export function decodeArtifactProjectionEntry(data: string): ArtifactProjectionEntry {
-  return JSON.parse(data) as ArtifactProjectionEntry;
+  const o: any = JSON.parse(data);
+  checkKeysArtifactProjectionEntry(o);
+  return o as ArtifactProjectionEntry;
+}
+
+function checkKeysArtifactProjectionEntry(o: any): void {
+  requireKeys(o, ["name", "origin", "content"]);
 }
 
 export function encodeAssembleBoundaryInput(v: AssembleBoundaryInput): string {
@@ -856,7 +966,13 @@ export function decodeAssembleBoundaryInput(data: string): AssembleBoundaryInput
       case "aggregate_name": o["aggregate_name"] = JSON.parse(raw); break;
     }
   });
+  checkKeysAssembleBoundaryInput(o);
   return o as AssembleBoundaryInput;
+}
+
+function checkKeysAssembleBoundaryInput(o: any): void {
+  requireKeys(o, ["rendered_nodes", "context", "boundary_path"]);
+  if (Array.isArray(o["edges"])) for (const e0 of o["edges"]) { if (e0 != null) checkKeysRenderEdge(e0); }
 }
 
 export function encodeRenderedNode(v: RenderedNode): string {
@@ -888,7 +1004,12 @@ export function decodeRenderedNode(data: string): RenderedNode {
       case "values_mapped": o["values_mapped"] = JSON.parse(raw); break;
     }
   });
+  checkKeysRenderedNode(o);
   return o as RenderedNode;
+}
+
+function checkKeysRenderedNode(o: any): void {
+  requireKeys(o, ["id", "type", "rendered"]);
 }
 
 export function encodeRenderEdge(v: RenderEdge): string {
@@ -899,7 +1020,13 @@ export function encodeRenderEdge(v: RenderEdge): string {
 }
 
 export function decodeRenderEdge(data: string): RenderEdge {
-  return JSON.parse(data) as RenderEdge;
+  const o: any = JSON.parse(data);
+  checkKeysRenderEdge(o);
+  return o as RenderEdge;
+}
+
+function checkKeysRenderEdge(o: any): void {
+  requireKeys(o, ["source", "target"]);
 }
 
 export function encodeSubChart(v: SubChart): string {
@@ -921,7 +1048,12 @@ export function decodeSubChart(data: string): SubChart {
       case "chart_yaml": o["chart_yaml"] = JSON.parse(raw); break;
     }
   });
+  checkKeysSubChart(o);
   return o as SubChart;
+}
+
+function checkKeysSubChart(o: any): void {
+  requireKeys(o, ["instance_id"]);
 }
 
 export function encodeAssembleBoundaryOutput(v: AssembleBoundaryOutput): string {
@@ -935,7 +1067,23 @@ export function encodeAssembleBoundaryOutput(v: AssembleBoundaryOutput): string 
 }
 
 export function decodeAssembleBoundaryOutput(data: string): AssembleBoundaryOutput {
-  return JSON.parse(data) as AssembleBoundaryOutput;
+  const o: any = {};
+  readJSONMembers(data, (k, raw) => {
+    switch (k) {
+      case "files": o["files"] = JSON.parse(raw); break;
+      case "diagnostics": o["diagnostics"] = readJSONArray(raw, (r0) => decodeDiagnostic(r0)); break;
+      case "error": o["error"] = JSON.parse(raw); break;
+      case "condition_code": o["condition_code"] = JSON.parse(raw); break;
+      case "condition_short_code": o["condition_short_code"] = JSON.parse(raw); break;
+    }
+  });
+  checkKeysAssembleBoundaryOutput(o);
+  return o as AssembleBoundaryOutput;
+}
+
+function checkKeysAssembleBoundaryOutput(o: any): void {
+  requireKeys(o, ["files"]);
+  if (Array.isArray(o["files"])) for (const e0 of o["files"]) { if (e0 != null) checkKeysRenderedFile(e0); }
 }
 
 export function encodeCarveInput(v: CarveInput): string {
@@ -947,7 +1095,13 @@ export function encodeCarveInput(v: CarveInput): string {
 }
 
 export function decodeCarveInput(data: string): CarveInput {
-  return JSON.parse(data) as CarveInput;
+  const o: any = JSON.parse(data);
+  checkKeysCarveInput(o);
+  return o as CarveInput;
+}
+
+function checkKeysCarveInput(o: any): void {
+  requireKeys(o, ["name", "body"]);
 }
 
 export function encodeCarveOutput(v: CarveOutput): string {
@@ -957,7 +1111,13 @@ export function encodeCarveOutput(v: CarveOutput): string {
 }
 
 export function decodeCarveOutput(data: string): CarveOutput {
-  return JSON.parse(data) as CarveOutput;
+  const o: any = JSON.parse(data);
+  checkKeysCarveOutput(o);
+  return o as CarveOutput;
+}
+
+function checkKeysCarveOutput(o: any): void {
+  requireKeys(o, ["units"]);
 }
 
 export function encodeReassembleInput(v: ReassembleInput): string {
@@ -971,7 +1131,13 @@ export function encodeReassembleInput(v: ReassembleInput): string {
 }
 
 export function decodeReassembleInput(data: string): ReassembleInput {
-  return JSON.parse(data) as ReassembleInput;
+  const o: any = JSON.parse(data);
+  checkKeysReassembleInput(o);
+  return o as ReassembleInput;
+}
+
+function checkKeysReassembleInput(o: any): void {
+  requireKeys(o, ["name", "body"]);
 }
 
 export function encodeReassembleOutput(v: ReassembleOutput): string {
@@ -981,7 +1147,13 @@ export function encodeReassembleOutput(v: ReassembleOutput): string {
 }
 
 export function decodeReassembleOutput(data: string): ReassembleOutput {
-  return JSON.parse(data) as ReassembleOutput;
+  const o: any = JSON.parse(data);
+  checkKeysReassembleOutput(o);
+  return o as ReassembleOutput;
+}
+
+function checkKeysReassembleOutput(o: any): void {
+  requireKeys(o, ["body"]);
 }
 
 export function encodeNameBoundInput(v: NameBoundInput): string {
@@ -994,7 +1166,13 @@ export function encodeNameBoundInput(v: NameBoundInput): string {
 }
 
 export function decodeNameBoundInput(data: string): NameBoundInput {
-  return JSON.parse(data) as NameBoundInput;
+  const o: any = JSON.parse(data);
+  checkKeysNameBoundInput(o);
+  return o as NameBoundInput;
+}
+
+function checkKeysNameBoundInput(o: any): void {
+  requireKeys(o, ["proposed"]);
 }
 
 export function encodeDerivedNameVerdict(v: DerivedNameVerdict): string {
@@ -1007,7 +1185,13 @@ export function encodeDerivedNameVerdict(v: DerivedNameVerdict): string {
 }
 
 export function decodeDerivedNameVerdict(data: string): DerivedNameVerdict {
-  return JSON.parse(data) as DerivedNameVerdict;
+  const o: any = JSON.parse(data);
+  checkKeysDerivedNameVerdict(o);
+  return o as DerivedNameVerdict;
+}
+
+function checkKeysDerivedNameVerdict(o: any): void {
+  requireKeys(o, ["kind", "usable"]);
 }
 
 export function encodeNameBoundOutput(v: NameBoundOutput): string {
@@ -1020,7 +1204,14 @@ export function encodeNameBoundOutput(v: NameBoundOutput): string {
 }
 
 export function decodeNameBoundOutput(data: string): NameBoundOutput {
-  return JSON.parse(data) as NameBoundOutput;
+  const o: any = JSON.parse(data);
+  checkKeysNameBoundOutput(o);
+  return o as NameBoundOutput;
+}
+
+function checkKeysNameBoundOutput(o: any): void {
+  if (o === null || typeof o !== "object") return;
+  if (Array.isArray(o["names"])) for (const e0 of o["names"]) { if (e0 != null) checkKeysDerivedNameVerdict(e0); }
 }
 
 export function encodeRenderedNameInput(v: RenderedNameInput): string {
@@ -1033,7 +1224,13 @@ export function encodeRenderedNameInput(v: RenderedNameInput): string {
 }
 
 export function decodeRenderedNameInput(data: string): RenderedNameInput {
-  return JSON.parse(data) as RenderedNameInput;
+  const o: any = JSON.parse(data);
+  checkKeysRenderedNameInput(o);
+  return o as RenderedNameInput;
+}
+
+function checkKeysRenderedNameInput(o: any): void {
+  requireKeys(o, ["node_id"]);
 }
 
 export function encodeRenderedNameOutput(v: RenderedNameOutput): string {
@@ -1059,7 +1256,13 @@ export function encodeLinkEndpoint(v: LinkEndpoint): string {
 }
 
 export function decodeLinkEndpoint(data: string): LinkEndpoint {
-  return JSON.parse(data) as LinkEndpoint;
+  const o: any = JSON.parse(data);
+  checkKeysLinkEndpoint(o);
+  return o as LinkEndpoint;
+}
+
+function checkKeysLinkEndpoint(o: any): void {
+  requireKeys(o, ["node", "boundary", "provider"]);
 }
 
 export function encodeLinkEdge(v: LinkEdge): string {
@@ -1089,7 +1292,14 @@ export function decodeLinkEdge(data: string): LinkEdge {
       case "read_provides_keys": o["read_provides_keys"] = JSON.parse(raw); break;
     }
   });
+  checkKeysLinkEdge(o);
   return o as LinkEdge;
+}
+
+function checkKeysLinkEdge(o: any): void {
+  requireKeys(o, ["source", "target", "socket", "provides", "inject"]);
+  if (o["source"] != null) checkKeysLinkEndpoint(o["source"]);
+  if (o["target"] != null) checkKeysLinkEndpoint(o["target"]);
 }
 
 export function encodeLinkPatch(v: LinkPatch): string {
@@ -1100,7 +1310,13 @@ export function encodeLinkPatch(v: LinkPatch): string {
 }
 
 export function decodeLinkPatch(data: string): LinkPatch {
-  return JSON.parse(data) as LinkPatch;
+  const o: any = JSON.parse(data);
+  checkKeysLinkPatch(o);
+  return o as LinkPatch;
+}
+
+function checkKeysLinkPatch(o: any): void {
+  requireKeys(o, ["file", "ops"]);
 }
 
 export function encodeLinkPublishInput(v: LinkPublishInput): string {
@@ -1118,7 +1334,13 @@ export function decodeLinkPublishInput(data: string): LinkPublishInput {
       case "producer_files": o["producer_files"] = JSON.parse(raw); break;
     }
   });
+  checkKeysLinkPublishInput(o);
   return o as LinkPublishInput;
+}
+
+function checkKeysLinkPublishInput(o: any): void {
+  requireKeys(o, ["edge"]);
+  if (Array.isArray(o["producer_files"])) for (const e0 of o["producer_files"]) { if (e0 != null) checkKeysRenderedFile(e0); }
 }
 
 export function encodeLinkPublishOutput(v: LinkPublishOutput): string {
@@ -1132,7 +1354,14 @@ export function encodeLinkPublishOutput(v: LinkPublishOutput): string {
 }
 
 export function decodeLinkPublishOutput(data: string): LinkPublishOutput {
-  return JSON.parse(data) as LinkPublishOutput;
+  const o: any = JSON.parse(data);
+  checkKeysLinkPublishOutput(o);
+  return o as LinkPublishOutput;
+}
+
+function checkKeysLinkPublishOutput(o: any): void {
+  requireKeys(o, ["handle"]);
+  if (Array.isArray(o["patches"])) for (const e0 of o["patches"]) { if (e0 != null) checkKeysLinkPatch(e0); }
 }
 
 export function encodeLinkResolveInput(v: LinkResolveInput): string {
@@ -1152,7 +1381,13 @@ export function decodeLinkResolveInput(data: string): LinkResolveInput {
       case "consumer_files": o["consumer_files"] = JSON.parse(raw); break;
     }
   });
+  checkKeysLinkResolveInput(o);
   return o as LinkResolveInput;
+}
+
+function checkKeysLinkResolveInput(o: any): void {
+  requireKeys(o, ["edge", "handle"]);
+  if (Array.isArray(o["consumer_files"])) for (const e0 of o["consumer_files"]) { if (e0 != null) checkKeysRenderedFile(e0); }
 }
 
 export function encodeLinkResolveOutput(v: LinkResolveOutput): string {
@@ -1165,7 +1400,14 @@ export function encodeLinkResolveOutput(v: LinkResolveOutput): string {
 }
 
 export function decodeLinkResolveOutput(data: string): LinkResolveOutput {
-  return JSON.parse(data) as LinkResolveOutput;
+  const o: any = JSON.parse(data);
+  checkKeysLinkResolveOutput(o);
+  return o as LinkResolveOutput;
+}
+
+function checkKeysLinkResolveOutput(o: any): void {
+  requireKeys(o, ["patches"]);
+  if (Array.isArray(o["patches"])) for (const e0 of o["patches"]) { if (e0 != null) checkKeysLinkPatch(e0); }
 }
 
 export function encodeCBORRenderNodeInput(v: RenderNodeInput): Uint8Array {
@@ -1229,6 +1471,7 @@ export function decodeCBORRenderNodeInputFrom(dec: CborDec): RenderNodeInput {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["node", "context"]);
   return o as RenderNodeInput;
 }
 
@@ -1393,6 +1636,7 @@ export function decodeCBORIRNodeProjectionFrom(dec: CborDec): IRNodeProjection {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["id", "type", "resolved_recipe", "provenance"]);
   return o as IRNodeProjection;
 }
 
@@ -1562,6 +1806,7 @@ export function decodeCBORRenderNodeOutputFrom(dec: CborDec): RenderNodeOutput {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["files"]);
   return o as RenderNodeOutput;
 }
 
@@ -1660,6 +1905,7 @@ export function decodeCBORRenderedFileFrom(dec: CborDec): RenderedFile {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["path", "content"]);
   return o as RenderedFile;
 }
 
@@ -1694,6 +1940,7 @@ export function decodeCBORRenderFactFrom(dec: CborDec): RenderFact {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["name", "value"]);
   return o as RenderFact;
 }
 
@@ -1746,6 +1993,7 @@ export function decodeCBOROmitEntryFrom(dec: CborDec): OmitEntry {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["kind", "name"]);
   return o as OmitEntry;
 }
 
@@ -1780,6 +2028,7 @@ export function decodeCBORSourceFileFrom(dec: CborDec): SourceFile {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["path", "content"]);
   return o as SourceFile;
 }
 
@@ -1817,6 +2066,7 @@ export function decodeCBORSourceProjectionFrom(dec: CborDec): SourceProjection {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["files"]);
   return o as SourceProjection;
 }
 
@@ -1851,6 +2101,7 @@ export function decodeCBORSourceEntryFrom(dec: CborDec): SourceEntry {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["path", "is_dir"]);
   return o as SourceEntry;
 }
 
@@ -1897,6 +2148,7 @@ export function decodeCBORSourceListingFrom(dec: CborDec): SourceListing {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["root", "entries"]);
   return o as SourceListing;
 }
 
@@ -1931,6 +2183,7 @@ export function decodeCBORSourcePackRequestFrom(dec: CborDec): SourcePackRequest
       default: dec.skip();
     }
   }
+  requireKeys(o, ["op", "path"]);
   return o as SourcePackRequest;
 }
 
@@ -2008,6 +2261,7 @@ export function decodeCBORSourceFileRequestFrom(dec: CborDec): SourceFileRequest
       default: dec.skip();
     }
   }
+  requireKeys(o, ["path"]);
   return o as SourceFileRequest;
 }
 
@@ -2159,6 +2413,7 @@ export function decodeCBORWorkloadProjectionFrom(dec: CborDec): WorkloadProjecti
       default: dec.skip();
     }
   }
+  requireKeys(o, ["workload"]);
   return o as WorkloadProjection;
 }
 
@@ -2196,6 +2451,7 @@ export function decodeCBORArtifactsProjectionFrom(dec: CborDec): ArtifactsProjec
       default: dec.skip();
     }
   }
+  requireKeys(o, ["entries"]);
   return o as ArtifactsProjection;
 }
 
@@ -2267,6 +2523,7 @@ export function decodeCBORArtifactProjectionEntryFrom(dec: CborDec): ArtifactPro
       default: dec.skip();
     }
   }
+  requireKeys(o, ["name", "origin", "content"]);
   return o as ArtifactProjectionEntry;
 }
 
@@ -2346,6 +2603,7 @@ export function decodeCBORAssembleBoundaryInputFrom(dec: CborDec): AssembleBound
       default: dec.skip();
     }
   }
+  requireKeys(o, ["rendered_nodes", "context", "boundary_path"]);
   return o as AssembleBoundaryInput;
 }
 
@@ -2435,6 +2693,7 @@ export function decodeCBORRenderedNodeFrom(dec: CborDec): RenderedNode {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["id", "type", "rendered"]);
   return o as RenderedNode;
 }
 
@@ -2469,6 +2728,7 @@ export function decodeCBORRenderEdgeFrom(dec: CborDec): RenderEdge {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["source", "target"]);
   return o as RenderEdge;
 }
 
@@ -2526,6 +2786,7 @@ export function decodeCBORSubChartFrom(dec: CborDec): SubChart {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["instance_id"]);
   return o as SubChart;
 }
 
@@ -2593,6 +2854,7 @@ export function decodeCBORAssembleBoundaryOutputFrom(dec: CborDec): AssembleBoun
       default: dec.skip();
     }
   }
+  requireKeys(o, ["files"]);
   return o as AssembleBoundaryOutput;
 }
 
@@ -2633,6 +2895,7 @@ export function decodeCBORCarveInputFrom(dec: CborDec): CarveInput {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["name", "body"]);
   return o as CarveInput;
 }
 
@@ -2670,6 +2933,7 @@ export function decodeCBORCarveOutputFrom(dec: CborDec): CarveOutput {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["units"]);
   return o as CarveOutput;
 }
 
@@ -2734,6 +2998,7 @@ export function decodeCBORReassembleInputFrom(dec: CborDec): ReassembleInput {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["name", "body"]);
   return o as ReassembleInput;
 }
 
@@ -2765,6 +3030,7 @@ export function decodeCBORReassembleOutputFrom(dec: CborDec): ReassembleOutput {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["body"]);
   return o as ReassembleOutput;
 }
 
@@ -2820,6 +3086,7 @@ export function decodeCBORNameBoundInputFrom(dec: CborDec): NameBoundInput {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["proposed"]);
   return o as NameBoundInput;
 }
 
@@ -2866,6 +3133,7 @@ export function decodeCBORDerivedNameVerdictFrom(dec: CborDec): DerivedNameVerdi
       default: dec.skip();
     }
   }
+  requireKeys(o, ["kind", "usable"]);
   return o as DerivedNameVerdict;
 }
 
@@ -2973,6 +3241,7 @@ export function decodeCBORRenderedNameInputFrom(dec: CborDec): RenderedNameInput
       default: dec.skip();
     }
   }
+  requireKeys(o, ["node_id"]);
   return o as RenderedNameInput;
 }
 
@@ -3068,6 +3337,7 @@ export function decodeCBORLinkEndpointFrom(dec: CborDec): LinkEndpoint {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["node", "boundary", "provider"]);
   return o as LinkEndpoint;
 }
 
@@ -3175,6 +3445,7 @@ export function decodeCBORLinkEdgeFrom(dec: CborDec): LinkEdge {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["source", "target", "socket", "provides", "inject"]);
   return o as LinkEdge;
 }
 
@@ -3215,6 +3486,7 @@ export function decodeCBORLinkPatchFrom(dec: CborDec): LinkPatch {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["file", "ops"]);
   return o as LinkPatch;
 }
 
@@ -3258,6 +3530,7 @@ export function decodeCBORLinkPublishInputFrom(dec: CborDec): LinkPublishInput {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["edge"]);
   return o as LinkPublishInput;
 }
 
@@ -3327,6 +3600,7 @@ export function decodeCBORLinkPublishOutputFrom(dec: CborDec): LinkPublishOutput
       default: dec.skip();
     }
   }
+  requireKeys(o, ["handle"]);
   return o as LinkPublishOutput;
 }
 
@@ -3381,6 +3655,7 @@ export function decodeCBORLinkResolveInputFrom(dec: CborDec): LinkResolveInput {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["edge", "handle"]);
   return o as LinkResolveInput;
 }
 
@@ -3436,6 +3711,7 @@ export function decodeCBORLinkResolveOutputFrom(dec: CborDec): LinkResolveOutput
       default: dec.skip();
     }
   }
+  requireKeys(o, ["patches"]);
   return o as LinkResolveOutput;
 }
 

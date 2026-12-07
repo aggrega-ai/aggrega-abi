@@ -11,6 +11,7 @@ package abi
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 )
 
 // CLIRunInput The payload the host hands a CLI plugin on each invocation: the argument vector following the resolved subcommand name. The guest parses these tokens as its own flags and positional arguments, exactly as a standalone command-line program reads the arguments after its name.
@@ -138,7 +139,8 @@ func (t CLIRunInput) appendCBOR(dst []byte) ([]byte, error) {
 }
 
 // DecodeCBOR decodes CLIRunInput from canonical CBOR, dispatch-free. Unknown keys
-// are skipped.
+// are skipped; a map that leaves out a key its shape requires is refused,
+// naming the key, at this level and at every level the value nests.
 func (t *CLIRunInput) DecodeCBOR(data []byte) error {
 	dec := &cborDec{data: data}
 	return t.decodeCBOR(dec)
@@ -149,6 +151,7 @@ func (t *CLIRunInput) decodeCBOR(dec *cborDec) error {
 	if err != nil {
 		return err
 	}
+	var carried [2]bool
 	for i := 0; i < n; i++ {
 		key, err := dec.readTextString()
 		if err != nil {
@@ -156,12 +159,14 @@ func (t *CLIRunInput) decodeCBOR(dec *cborDec) error {
 		}
 		switch key {
 		case "command":
+			carried[0] = true
 			if s, err := dec.readTextString(); err != nil {
 				return err
 			} else {
 				t.Command = s
 			}
 		case "args":
+			carried[1] = true
 			{
 				sn, err := dec.readArrayHeader()
 				if err != nil {
@@ -185,16 +190,21 @@ func (t *CLIRunInput) decodeCBOR(dec *cborDec) error {
 			}
 		}
 	}
+	for i, k := range [...]string{"command", "args"} {
+		if !carried[i] {
+			return fmt.Errorf("abi: missing required field %q", k)
+		}
+	}
 	return nil
 }
 
 // DecodeCBORStrict decodes CLIRunInput exactly as DecodeCBOR does, except
 // that a top-level key this shape does not declare is refused rather than
-// skipped, and so is a map missing a key the shape requires, each naming the
-// key. It is the entry point for a payload whose identity is carried by the
-// keys it holds, where skipping an unknown key or defaulting an absent one
-// would yield an empty value indistinguishable from a real one. The check
-// reads the map's own keys and does not descend.
+// skipped, naming the key. It is the entry point for a payload whose identity
+// is carried by the keys it holds, where skipping an unknown key would yield
+// an empty value indistinguishable from a real one. The check reads the map's
+// own keys and does not descend; a key the shape requires is refused at every
+// level by the decode itself, in the same words.
 func (t *CLIRunInput) DecodeCBORStrict(data []byte) error {
 	if err := checkCBORKeySet(data, []string{"command", "args"}, []string{"command", "args"}); err != nil {
 		return err

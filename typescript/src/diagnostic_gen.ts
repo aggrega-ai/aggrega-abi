@@ -8,7 +8,7 @@
 
 import {
   writeHead, writeInt, writeText, writeBytes, writeBool, writeFloat,
-  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec,
+  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec, requireKeys,
 } from "./cbor_gen.ts";
 
 function jstr(s: string): string {
@@ -88,7 +88,14 @@ export function encodeDiagnostic(v: Diagnostic): string {
 }
 
 export function decodeDiagnostic(data: string): Diagnostic {
-  return JSON.parse(data) as Diagnostic;
+  const o: any = JSON.parse(data);
+  checkKeysDiagnostic(o);
+  return o as Diagnostic;
+}
+
+function checkKeysDiagnostic(o: any): void {
+  requireKeys(o, ["severity", "message"]);
+  if (o["location"] != null) checkKeysLocation(o["location"]);
 }
 
 export function encodeLocation(v: Location): string {
@@ -103,7 +110,14 @@ export function encodeLocation(v: Location): string {
 }
 
 export function decodeLocation(data: string): Location {
-  return JSON.parse(data) as Location;
+  const o: any = JSON.parse(data);
+  checkKeysLocation(o);
+  return o as Location;
+}
+
+function checkKeysLocation(o: any): void {
+  if (o === null || typeof o !== "object") return;
+  if (o["span"] != null) checkKeysSpan(o["span"]);
 }
 
 export function encodeSpan(v: Span): string {
@@ -118,7 +132,13 @@ export function encodeSpan(v: Span): string {
 }
 
 export function decodeSpan(data: string): Span {
-  return JSON.parse(data) as Span;
+  const o: any = JSON.parse(data);
+  checkKeysSpan(o);
+  return o as Span;
+}
+
+function checkKeysSpan(o: any): void {
+  requireKeys(o, ["start_offset", "end_offset", "start_line", "start_column", "end_line", "end_column"]);
 }
 
 export function encodeCBORDiagnostic(v: Diagnostic): Uint8Array {
@@ -188,6 +208,7 @@ export function decodeCBORDiagnosticFrom(dec: CborDec): Diagnostic {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["severity", "message"]);
   return o as Diagnostic;
 }
 
@@ -298,6 +319,7 @@ export function decodeCBORSpanFrom(dec: CborDec): Span {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["start_offset", "end_offset", "start_line", "start_column", "end_line", "end_column"]);
   return o as Span;
 }
 

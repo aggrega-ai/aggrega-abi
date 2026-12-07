@@ -6,10 +6,11 @@
 // Regenerate with `go generate ./internal/tools/typegen` from the
 // aggrega-cli checkout.
 
-import { type Diagnostic, encodeDiagnostic } from "./diagnostic_gen.ts";
+import { type Diagnostic, encodeDiagnostic, decodeDiagnostic } from "./diagnostic_gen.ts";
+import { readJSONMembers, readJSONArray } from "./orderedmap_gen.ts";
 import {
   writeHead, writeInt, writeText, writeBytes, writeBool, writeFloat,
-  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec,
+  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec, requireKeys,
 } from "./cbor_gen.ts";
 import { appendCBORDiagnostic, decodeCBORDiagnosticFrom } from "./diagnostic_gen.ts";
 
@@ -195,7 +196,15 @@ export function encodeImportInput(v: ImportInput): string {
 }
 
 export function decodeImportInput(data: string): ImportInput {
-  return JSON.parse(data) as ImportInput;
+  const o: any = JSON.parse(data);
+  checkKeysImportInput(o);
+  return o as ImportInput;
+}
+
+function checkKeysImportInput(o: any): void {
+  requireKeys(o, ["format", "bytes"]);
+  if (Array.isArray(o["sources"])) for (const e0 of o["sources"]) { if (e0 != null) checkKeysImportSource(e0); }
+  if (o["catalog"] != null) checkKeysCatalogProjection(o["catalog"]);
 }
 
 export function encodeCatalogProjection(v: CatalogProjection): string {
@@ -205,7 +214,14 @@ export function encodeCatalogProjection(v: CatalogProjection): string {
 }
 
 export function decodeCatalogProjection(data: string): CatalogProjection {
-  return JSON.parse(data) as CatalogProjection;
+  const o: any = JSON.parse(data);
+  checkKeysCatalogProjection(o);
+  return o as CatalogProjection;
+}
+
+function checkKeysCatalogProjection(o: any): void {
+  requireKeys(o, ["components"]);
+  if (Array.isArray(o["components"])) for (const e0 of o["components"]) { if (e0 != null) checkKeysCatalogComponent(e0); }
 }
 
 export function encodeCatalogComponent(v: CatalogComponent): string {
@@ -220,7 +236,14 @@ export function encodeCatalogComponent(v: CatalogComponent): string {
 }
 
 export function decodeCatalogComponent(data: string): CatalogComponent {
-  return JSON.parse(data) as CatalogComponent;
+  const o: any = JSON.parse(data);
+  checkKeysCatalogComponent(o);
+  return o as CatalogComponent;
+}
+
+function checkKeysCatalogComponent(o: any): void {
+  requireKeys(o, ["name", "version"]);
+  if (Array.isArray(o["sockets"])) for (const e0 of o["sockets"]) { if (e0 != null) checkKeysCatalogSocket(e0); }
 }
 
 export function encodeCatalogSocket(v: CatalogSocket): string {
@@ -231,7 +254,13 @@ export function encodeCatalogSocket(v: CatalogSocket): string {
 }
 
 export function decodeCatalogSocket(data: string): CatalogSocket {
-  return JSON.parse(data) as CatalogSocket;
+  const o: any = JSON.parse(data);
+  checkKeysCatalogSocket(o);
+  return o as CatalogSocket;
+}
+
+function checkKeysCatalogSocket(o: any): void {
+  requireKeys(o, ["name", "selector"]);
 }
 
 export function encodeImportSource(v: ImportSource): string {
@@ -242,7 +271,13 @@ export function encodeImportSource(v: ImportSource): string {
 }
 
 export function decodeImportSource(data: string): ImportSource {
-  return JSON.parse(data) as ImportSource;
+  const o: any = JSON.parse(data);
+  checkKeysImportSource(o);
+  return o as ImportSource;
+}
+
+function checkKeysImportSource(o: any): void {
+  requireKeys(o, ["name", "bytes"]);
 }
 
 export function encodeImportOutput(v: ImportOutput): string {
@@ -256,7 +291,25 @@ export function encodeImportOutput(v: ImportOutput): string {
 }
 
 export function decodeImportOutput(data: string): ImportOutput {
-  return JSON.parse(data) as ImportOutput;
+  const o: any = {};
+  readJSONMembers(data, (k, raw) => {
+    switch (k) {
+      case "entities": o["entities"] = JSON.parse(raw); break;
+      case "decisions": o["decisions"] = JSON.parse(raw); break;
+      case "diagnostics": o["diagnostics"] = readJSONArray(raw, (r0) => decodeDiagnostic(r0)); break;
+      case "files": o["files"] = JSON.parse(raw); break;
+      case "error": o["error"] = JSON.parse(raw); break;
+    }
+  });
+  checkKeysImportOutput(o);
+  return o as ImportOutput;
+}
+
+function checkKeysImportOutput(o: any): void {
+  if (o === null || typeof o !== "object") return;
+  if (Array.isArray(o["entities"])) for (const e0 of o["entities"]) { if (e0 != null) checkKeysEmittedEntity(e0); }
+  if (Array.isArray(o["decisions"])) for (const e0 of o["decisions"]) { if (e0 != null) checkKeysImportDecision(e0); }
+  if (Array.isArray(o["files"])) for (const e0 of o["files"]) { if (e0 != null) checkKeysScaffoldFile(e0); }
 }
 
 export function encodeEmittedEntity(v: EmittedEntity): string {
@@ -273,7 +326,13 @@ export function encodeEmittedEntity(v: EmittedEntity): string {
 }
 
 export function decodeEmittedEntity(data: string): EmittedEntity {
-  return JSON.parse(data) as EmittedEntity;
+  const o: any = JSON.parse(data);
+  checkKeysEmittedEntity(o);
+  return o as EmittedEntity;
+}
+
+function checkKeysEmittedEntity(o: any): void {
+  requireKeys(o, ["kind", "name", "mode"]);
 }
 
 export function encodeImportDecision(v: ImportDecision): string {
@@ -287,7 +346,16 @@ export function encodeImportDecision(v: ImportDecision): string {
 }
 
 export function decodeImportDecision(data: string): ImportDecision {
-  return JSON.parse(data) as ImportDecision;
+  const o: any = JSON.parse(data);
+  checkKeysImportDecision(o);
+  return o as ImportDecision;
+}
+
+function checkKeysImportDecision(o: any): void {
+  requireKeys(o, ["sourceNode"]);
+  if (o["sourceNode"] != null) checkKeysDecisionSourceNode(o["sourceNode"]);
+  if (Array.isArray(o["candidates"])) for (const e0 of o["candidates"]) { if (e0 != null) checkKeysImportCandidate(e0); }
+  if (o["chosen"] != null) checkKeysDecisionChoice(o["chosen"]);
 }
 
 export function encodeDecisionSourceNode(v: DecisionSourceNode): string {
@@ -299,7 +367,13 @@ export function encodeDecisionSourceNode(v: DecisionSourceNode): string {
 }
 
 export function decodeDecisionSourceNode(data: string): DecisionSourceNode {
-  return JSON.parse(data) as DecisionSourceNode;
+  const o: any = JSON.parse(data);
+  checkKeysDecisionSourceNode(o);
+  return o as DecisionSourceNode;
+}
+
+function checkKeysDecisionSourceNode(o: any): void {
+  requireKeys(o, ["id", "type", "paramsSummary"]);
 }
 
 export function encodeImportCandidate(v: ImportCandidate): string {
@@ -312,7 +386,14 @@ export function encodeImportCandidate(v: ImportCandidate): string {
 }
 
 export function decodeImportCandidate(data: string): ImportCandidate {
-  return JSON.parse(data) as ImportCandidate;
+  const o: any = JSON.parse(data);
+  checkKeysImportCandidate(o);
+  return o as ImportCandidate;
+}
+
+function checkKeysImportCandidate(o: any): void {
+  requireKeys(o, ["componentName", "score", "tier", "signals"]);
+  if (o["signals"] != null) checkKeysCandidateSignals(o["signals"]);
 }
 
 export function encodeCandidateSignals(v: CandidateSignals): string {
@@ -326,7 +407,13 @@ export function encodeCandidateSignals(v: CandidateSignals): string {
 }
 
 export function decodeCandidateSignals(data: string): CandidateSignals {
-  return JSON.parse(data) as CandidateSignals;
+  const o: any = JSON.parse(data);
+  checkKeysCandidateSignals(o);
+  return o as CandidateSignals;
+}
+
+function checkKeysCandidateSignals(o: any): void {
+  requireKeys(o, ["table", "category", "domainLabels", "shape", "name"]);
 }
 
 export function encodeDecisionChoice(v: DecisionChoice): string {
@@ -338,7 +425,13 @@ export function encodeDecisionChoice(v: DecisionChoice): string {
 }
 
 export function decodeDecisionChoice(data: string): DecisionChoice {
-  return JSON.parse(data) as DecisionChoice;
+  const o: any = JSON.parse(data);
+  checkKeysDecisionChoice(o);
+  return o as DecisionChoice;
+}
+
+function checkKeysDecisionChoice(o: any): void {
+  requireKeys(o, ["target", "mode", "tier"]);
 }
 
 export function encodeScaffoldFile(v: ScaffoldFile): string {
@@ -349,7 +442,13 @@ export function encodeScaffoldFile(v: ScaffoldFile): string {
 }
 
 export function decodeScaffoldFile(data: string): ScaffoldFile {
-  return JSON.parse(data) as ScaffoldFile;
+  const o: any = JSON.parse(data);
+  checkKeysScaffoldFile(o);
+  return o as ScaffoldFile;
+}
+
+function checkKeysScaffoldFile(o: any): void {
+  requireKeys(o, ["path", "content"]);
 }
 
 export function encodeCBORImportInput(v: ImportInput): Uint8Array {
@@ -419,6 +518,7 @@ export function decodeCBORImportInputFrom(dec: CborDec): ImportInput {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["format", "bytes"]);
   return o as ImportInput;
 }
 
@@ -456,6 +556,7 @@ export function decodeCBORCatalogProjectionFrom(dec: CborDec): CatalogProjection
       default: dec.skip();
     }
   }
+  requireKeys(o, ["components"]);
   return o as CatalogProjection;
 }
 
@@ -540,6 +641,7 @@ export function decodeCBORCatalogComponentFrom(dec: CborDec): CatalogComponent {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["name", "version"]);
   return o as CatalogComponent;
 }
 
@@ -574,6 +676,7 @@ export function decodeCBORCatalogSocketFrom(dec: CborDec): CatalogSocket {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["name", "selector"]);
   return o as CatalogSocket;
 }
 
@@ -608,6 +711,7 @@ export function decodeCBORImportSourceFrom(dec: CborDec): ImportSource {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["name", "bytes"]);
   return o as ImportSource;
 }
 
@@ -773,6 +877,7 @@ export function decodeCBOREmittedEntityFrom(dec: CborDec): EmittedEntity {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["kind", "name", "mode"]);
   return o as EmittedEntity;
 }
 
@@ -834,6 +939,7 @@ export function decodeCBORImportDecisionFrom(dec: CborDec): ImportDecision {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["sourceNode"]);
   return o as ImportDecision;
 }
 
@@ -871,6 +977,7 @@ export function decodeCBORDecisionSourceNodeFrom(dec: CborDec): DecisionSourceNo
       default: dec.skip();
     }
   }
+  requireKeys(o, ["id", "type", "paramsSummary"]);
   return o as DecisionSourceNode;
 }
 
@@ -911,6 +1018,7 @@ export function decodeCBORImportCandidateFrom(dec: CborDec): ImportCandidate {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["componentName", "score", "tier", "signals"]);
   return o as ImportCandidate;
 }
 
@@ -954,6 +1062,7 @@ export function decodeCBORCandidateSignalsFrom(dec: CborDec): CandidateSignals {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["table", "category", "domainLabels", "shape", "name"]);
   return o as CandidateSignals;
 }
 
@@ -991,6 +1100,7 @@ export function decodeCBORDecisionChoiceFrom(dec: CborDec): DecisionChoice {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["target", "mode", "tier"]);
   return o as DecisionChoice;
 }
 
@@ -1025,6 +1135,7 @@ export function decodeCBORScaffoldFileFrom(dec: CborDec): ScaffoldFile {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["path", "content"]);
   return o as ScaffoldFile;
 }
 

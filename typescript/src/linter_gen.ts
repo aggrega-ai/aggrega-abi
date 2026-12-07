@@ -6,11 +6,11 @@
 // Regenerate with `go generate ./internal/tools/typegen` from the
 // aggrega-cli checkout.
 
-import { type Diagnostic, encodeDiagnostic } from "./diagnostic_gen.ts";
-import { readJSONMembers, readOrderedObject, writeOrderedObject } from "./orderedmap_gen.ts";
+import { type Diagnostic, encodeDiagnostic, decodeDiagnostic } from "./diagnostic_gen.ts";
+import { readJSONMembers, readOrderedObject, readJSONArray, writeOrderedObject } from "./orderedmap_gen.ts";
 import {
   writeHead, writeInt, writeText, writeBytes, writeBool, writeFloat,
-  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec, duplicateKeyError,
+  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec, duplicateKeyError, requireKeys,
 } from "./cbor_gen.ts";
 import { appendCBORDiagnostic, decodeCBORDiagnosticFrom } from "./diagnostic_gen.ts";
 
@@ -104,7 +104,12 @@ export function decodeLinterInput(data: string): LinterInput {
       case "policies": o["policies"] = JSON.parse(raw); break;
     }
   });
+  checkKeysLinterInput(o);
   return o as LinterInput;
+}
+
+function checkKeysLinterInput(o: any): void {
+  requireKeys(o, ["rule_id", "entity_kind", "proposed"]);
 }
 
 export function encodeLinterOutput(v: LinterOutput): string {
@@ -115,7 +120,19 @@ export function encodeLinterOutput(v: LinterOutput): string {
 }
 
 export function decodeLinterOutput(data: string): LinterOutput {
-  return JSON.parse(data) as LinterOutput;
+  const o: any = {};
+  readJSONMembers(data, (k, raw) => {
+    switch (k) {
+      case "findings": o["findings"] = readJSONArray(raw, (r0) => decodeDiagnostic(r0)); break;
+      case "error": o["error"] = JSON.parse(raw); break;
+    }
+  });
+  checkKeysLinterOutput(o);
+  return o as LinterOutput;
+}
+
+function checkKeysLinterOutput(o: any): void {
+  requireKeys(o, ["findings"]);
 }
 
 export function encodePolicies(v: Policies): string {
@@ -213,6 +230,7 @@ export function decodeCBORLinterInputFrom(dec: CborDec): LinterInput {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["rule_id", "entity_kind", "proposed"]);
   return o as LinterInput;
 }
 
@@ -256,6 +274,7 @@ export function decodeCBORLinterOutputFrom(dec: CborDec): LinterOutput {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["findings"]);
   return o as LinterOutput;
 }
 

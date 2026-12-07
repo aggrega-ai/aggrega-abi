@@ -398,6 +398,28 @@ cbor_vector!(source_file_response, aggrega_abi::SourceFileResponse, "SourceFileR
 cbor_case!(render_policy_input, aggrega_abi::RenderPolicyInput, "RenderPolicyInput");
 cbor_case!(annotation_transform_input, aggrega_abi::AnnotationTransformInput, "AnnotationTransformInput");
 cbor_case!(annotation_transform_output, aggrega_abi::AnnotationTransformOutput, "AnnotationTransformOutput");
+// A second vector for AnnotationTransformInput, so cbor_vector rather than
+// cbor_case: the trait binding for this type is declared by the vector above. This
+// one carries both required lists empty, so it pins that an empty required list
+// crosses as an empty list on both wires and never as a null — the one form every
+// decoder reads as a list.
+cbor_vector!(empty_required_lists_annotation_transform_input, aggrega_abi::AnnotationTransformInput, "EmptyRequiredListsAnnotationTransformInput");
+
+/// The value a producer builds holding nothing writes the committed empty-list
+/// bytes on both wires, and decoding those bytes yields empty lists.
+#[test]
+fn empty_required_lists_are_written_as_empty_lists() {
+    let name = "EmptyRequiredListsAnnotationTransformInput";
+    let empty = aggrega_abi::AnnotationTransformInput::default();
+    assert_eq!(serde_json::to_string(&empty).expect("serialize"), golden_json(name), "{name} JSON wire");
+    assert_eq!(
+        hex_encode(&empty.encode_cbor().expect("encode_cbor")),
+        hex_encode(&golden_cbor(name)),
+        "{name} CBOR wire"
+    );
+    let back = aggrega_abi::AnnotationTransformInput::decode_cbor(&golden_cbor(name)).expect("decode_cbor");
+    assert!(back.targets.is_empty() && back.binding_keys.is_empty(), "{name} decoded non-empty lists: {back:?}");
+}
 
 // The map-order probe vectors carry one golden pair per map-owning payload, with
 // every map that payload declares populated by a probe key set. Map-key ordering
@@ -493,9 +515,12 @@ cbor_case!(error_envelope_validate_node_output, aggrega_abi::ValidateNodeOutput,
 // what it must not, and the two cannot stand in for each other — a decoder that
 // kept one of two repeated keys would read every well-formed vector correctly.
 //
-// These pin the order-preserving map's array form: a key the array repeats, named
-// in the refusal; an entry holding three items; and an entry whose key is not a
-// text string. The same vectors bind the Go and TypeScript decoders, and the
+// These pin two faults. The order-preserving map's array form: a key the array
+// repeats, named in the refusal; an entry holding three items; and an entry whose
+// key is not a text string. And a payload that leaves out a key its shape requires:
+// a committed vector's binary form with one required key removed, once per
+// generated codec and once a level down, refused naming the key wherever it is
+// missing. The same vectors bind the Go and TypeScript decoders, and the
 // compiler's independent byte-parity oracle confirms each is well-formed CBOR whose
 // only fault is the one its name states.
 
@@ -538,6 +563,18 @@ macro_rules! refused_vector {
 refused_vector!(refused_repeated_key, aggrega_abi::MutatorNode, "MapOrderMutatorNodeRepeatedKey", "duplicate key \"a\"");
 refused_vector!(refused_entry_arity, aggrega_abi::MutatorNode, "MapOrderMutatorNodeEntryArity", "holds 3 items, want 2");
 refused_vector!(refused_entry_key_not_text, aggrega_abi::MutatorNode, "MapOrderMutatorNodeEntryKeyNotText", "expected text string");
+refused_vector!(refused_missing_key_policy_output, aggrega_abi::PolicyOutput, "MissingKeyPolicyOutput", "missing required field results");
+refused_vector!(refused_missing_key_parse_output, aggrega_abi::ParseOutput, "MissingKeyParseOutput", "missing required field tree");
+refused_vector!(refused_missing_key_mutator_output, aggrega_abi::MutatorOutput, "MissingKeyMutatorOutput", "missing required field patches");
+refused_vector!(refused_missing_key_linter_output, aggrega_abi::LinterOutput, "MissingKeyLinterOutput", "missing required field findings");
+refused_vector!(refused_missing_key_annotation_transform_output, aggrega_abi::AnnotationTransformOutput, "MissingKeyAnnotationTransformOutput", "missing required field injections");
+refused_vector!(refused_missing_key_render_node_output, aggrega_abi::RenderNodeOutput, "MissingKeyRenderNodeOutput", "missing required field files");
+refused_vector!(refused_missing_key_import_input, aggrega_abi::ImportInput, "MissingKeyImportInput", "missing required field format");
+refused_vector!(refused_missing_key_frp_step_input, aggrega_abi::FRPStepInput, "MissingKeyFRPStepInput", "missing required field documents");
+refused_vector!(refused_missing_key_plugin_descriptor, aggrega_abi::PluginDescriptor, "MissingKeyPluginDescriptor", "missing required field abi_version");
+refused_vector!(refused_missing_key_cli_run_input, aggrega_abi::CLIRunInput, "MissingKeyCLIRunInput", "missing required field command");
+refused_vector!(refused_missing_key_ir_graph, aggrega_abi::IRGraph, "MissingKeyIRGraph", "missing required field apiVersion");
+refused_vector!(refused_missing_key_nested, aggrega_abi::RenderNodeInput, "MissingKeyRenderNodeInputNode", "missing required field id");
 
 /// contains_bytes reports whether needle occurs in haystack.
 fn contains_bytes(haystack: &[u8], needle: &[u8]) -> bool {

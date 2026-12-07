@@ -8,7 +8,7 @@
 
 import {
   writeHead, writeInt, writeText, writeBytes, writeBool, writeFloat,
-  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec,
+  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec, requireKeys,
 } from "./cbor_gen.ts";
 
 function jstr(s: string): string {
@@ -212,7 +212,17 @@ export function encodePluginDescriptor(v: PluginDescriptor): string {
 }
 
 export function decodePluginDescriptor(data: string): PluginDescriptor {
-  return JSON.parse(data) as PluginDescriptor;
+  const o: any = JSON.parse(data);
+  checkKeysPluginDescriptor(o);
+  return o as PluginDescriptor;
+}
+
+function checkKeysPluginDescriptor(o: any): void {
+  requireKeys(o, ["abi_version", "plugin_type", "exports"]);
+  if (Array.isArray(o["exports"])) for (const e0 of o["exports"]) { if (e0 != null) checkKeysPluginExport(e0); }
+  if (o["contract"] != null) checkKeysProviderContract(o["contract"]);
+  if (o["importer"] != null) checkKeysImporterContract(o["importer"]);
+  if (Array.isArray(o["commands"])) for (const e0 of o["commands"]) { if (e0 != null) checkKeysPluginCLICommand(e0); }
 }
 
 export function encodePluginExport(v: PluginExport): string {
@@ -231,7 +241,13 @@ export function encodePluginExport(v: PluginExport): string {
 }
 
 export function decodePluginExport(data: string): PluginExport {
-  return JSON.parse(data) as PluginExport;
+  const o: any = JSON.parse(data);
+  checkKeysPluginExport(o);
+  return o as PluginExport;
+}
+
+function checkKeysPluginExport(o: any): void {
+  requireKeys(o, ["name"]);
 }
 
 export function encodePluginCLICommand(v: PluginCLICommand): string {
@@ -243,7 +259,14 @@ export function encodePluginCLICommand(v: PluginCLICommand): string {
 }
 
 export function decodePluginCLICommand(data: string): PluginCLICommand {
-  return JSON.parse(data) as PluginCLICommand;
+  const o: any = JSON.parse(data);
+  checkKeysPluginCLICommand(o);
+  return o as PluginCLICommand;
+}
+
+function checkKeysPluginCLICommand(o: any): void {
+  requireKeys(o, ["name"]);
+  if (Array.isArray(o["flags"])) for (const e0 of o["flags"]) { if (e0 != null) checkKeysPluginCommandFlag(e0); }
 }
 
 export function encodePluginCommandFlag(v: PluginCommandFlag): string {
@@ -257,7 +280,13 @@ export function encodePluginCommandFlag(v: PluginCommandFlag): string {
 }
 
 export function decodePluginCommandFlag(data: string): PluginCommandFlag {
-  return JSON.parse(data) as PluginCommandFlag;
+  const o: any = JSON.parse(data);
+  checkKeysPluginCommandFlag(o);
+  return o as PluginCommandFlag;
+}
+
+function checkKeysPluginCommandFlag(o: any): void {
+  requireKeys(o, ["name"]);
 }
 
 export function encodePluginDescriptorMeta(v: PluginDescriptorMeta): string {
@@ -290,7 +319,16 @@ export function encodeProviderContract(v: ProviderContract): string {
 }
 
 export function decodeProviderContract(data: string): ProviderContract {
-  return JSON.parse(data) as ProviderContract;
+  const o: any = JSON.parse(data);
+  checkKeysProviderContract(o);
+  return o as ProviderContract;
+}
+
+function checkKeysProviderContract(o: any): void {
+  requireKeys(o, ["input_kinds", "boundary_assembly"]);
+  if (o["input_kinds"] != null) checkKeysInputKinds(o["input_kinds"]);
+  if (o["artifact_delimiters"] != null) checkKeysArtifactDelimiters(o["artifact_delimiters"]);
+  if (o["assembly_name_annotation"] != null) checkKeysAssemblyNameAnnotation(o["assembly_name_annotation"]);
 }
 
 export function encodeSourceIgnore(v: SourceIgnore): string {
@@ -313,7 +351,13 @@ export function encodeInputKinds(v: InputKinds): string {
 }
 
 export function decodeInputKinds(data: string): InputKinds {
-  return JSON.parse(data) as InputKinds;
+  const o: any = JSON.parse(data);
+  checkKeysInputKinds(o);
+  return o as InputKinds;
+}
+
+function checkKeysInputKinds(o: any): void {
+  requireKeys(o, ["sourced", "synthesized", "artifacts_standalone"]);
 }
 
 export function encodeArtifactDelimiters(v: ArtifactDelimiters): string {
@@ -324,7 +368,13 @@ export function encodeArtifactDelimiters(v: ArtifactDelimiters): string {
 }
 
 export function decodeArtifactDelimiters(data: string): ArtifactDelimiters {
-  return JSON.parse(data) as ArtifactDelimiters;
+  const o: any = JSON.parse(data);
+  checkKeysArtifactDelimiters(o);
+  return o as ArtifactDelimiters;
+}
+
+function checkKeysArtifactDelimiters(o: any): void {
+  requireKeys(o, ["left", "right"]);
 }
 
 export function encodeAssemblyNameAnnotation(v: AssemblyNameAnnotation): string {
@@ -335,7 +385,13 @@ export function encodeAssemblyNameAnnotation(v: AssemblyNameAnnotation): string 
 }
 
 export function decodeAssemblyNameAnnotation(data: string): AssemblyNameAnnotation {
-  return JSON.parse(data) as AssemblyNameAnnotation;
+  const o: any = JSON.parse(data);
+  checkKeysAssemblyNameAnnotation(o);
+  return o as AssemblyNameAnnotation;
+}
+
+function checkKeysAssemblyNameAnnotation(o: any): void {
+  requireKeys(o, ["annotation"]);
 }
 
 export function encodeImporterContract(v: ImporterContract): string {
@@ -346,7 +402,14 @@ export function encodeImporterContract(v: ImporterContract): string {
 }
 
 export function decodeImporterContract(data: string): ImporterContract {
-  return JSON.parse(data) as ImporterContract;
+  const o: any = JSON.parse(data);
+  checkKeysImporterContract(o);
+  return o as ImporterContract;
+}
+
+function checkKeysImporterContract(o: any): void {
+  if (o === null || typeof o !== "object") return;
+  if (Array.isArray(o["detect"])) for (const e0 of o["detect"]) { if (e0 != null) checkKeysDetectSignature(e0); }
 }
 
 export function encodeDetectSignature(v: DetectSignature): string {
@@ -358,7 +421,14 @@ export function encodeDetectSignature(v: DetectSignature): string {
 }
 
 export function decodeDetectSignature(data: string): DetectSignature {
-  return JSON.parse(data) as DetectSignature;
+  const o: any = JSON.parse(data);
+  checkKeysDetectSignature(o);
+  return o as DetectSignature;
+}
+
+function checkKeysDetectSignature(o: any): void {
+  requireKeys(o, ["syntax"]);
+  if (Array.isArray(o["match"])) for (const e0 of o["match"]) { if (e0 != null) checkKeysPathMatch(e0); }
 }
 
 export function encodePathMatch(v: PathMatch): string {
@@ -371,7 +441,13 @@ export function encodePathMatch(v: PathMatch): string {
 }
 
 export function decodePathMatch(data: string): PathMatch {
-  return JSON.parse(data) as PathMatch;
+  const o: any = JSON.parse(data);
+  checkKeysPathMatch(o);
+  return o as PathMatch;
+}
+
+function checkKeysPathMatch(o: any): void {
+  requireKeys(o, ["path", "is"]);
 }
 
 export function encodeCBORPluginDescriptor(v: PluginDescriptor): Uint8Array {
@@ -468,6 +544,7 @@ export function decodeCBORPluginDescriptorFrom(dec: CborDec): PluginDescriptor {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["abi_version", "plugin_type", "exports"]);
   return o as PluginDescriptor;
 }
 
@@ -559,6 +636,7 @@ export function decodeCBORPluginExportFrom(dec: CborDec): PluginExport {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["name"]);
   return o as PluginExport;
 }
 
@@ -608,6 +686,7 @@ export function decodeCBORPluginCLICommandFrom(dec: CborDec): PluginCLICommand {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["name"]);
   return o as PluginCLICommand;
 }
 
@@ -663,6 +742,7 @@ export function decodeCBORPluginCommandFlagFrom(dec: CborDec): PluginCommandFlag
       default: dec.skip();
     }
   }
+  requireKeys(o, ["name"]);
   return o as PluginCommandFlag;
 }
 
@@ -803,6 +883,7 @@ export function decodeCBORProviderContractFrom(dec: CborDec): ProviderContract {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["input_kinds", "boundary_assembly"]);
   return o as ProviderContract;
 }
 
@@ -892,6 +973,7 @@ export function decodeCBORInputKindsFrom(dec: CborDec): InputKinds {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["sourced", "synthesized", "artifacts_standalone"]);
   return o as InputKinds;
 }
 
@@ -926,6 +1008,7 @@ export function decodeCBORArtifactDelimitersFrom(dec: CborDec): ArtifactDelimite
       default: dec.skip();
     }
   }
+  requireKeys(o, ["left", "right"]);
   return o as ArtifactDelimiters;
 }
 
@@ -963,6 +1046,7 @@ export function decodeCBORAssemblyNameAnnotationFrom(dec: CborDec): AssemblyName
       default: dec.skip();
     }
   }
+  requireKeys(o, ["annotation"]);
   return o as AssemblyNameAnnotation;
 }
 
@@ -1064,6 +1148,7 @@ export function decodeCBORDetectSignatureFrom(dec: CborDec): DetectSignature {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["syntax"]);
   return o as DetectSignature;
 }
 
@@ -1110,6 +1195,7 @@ export function decodeCBORPathMatchFrom(dec: CborDec): PathMatch {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["path", "is"]);
   return o as PathMatch;
 }
 

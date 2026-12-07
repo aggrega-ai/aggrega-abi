@@ -11,6 +11,7 @@ package abi
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 )
 
 // AnnotationTransformInput The payload the host hands the annotation-transform plugin on each invocation: the resolved injection targets with their current annotations, the Manifest's registered annotation-binding keys, and the attachment's own pinned sources and settings.
@@ -650,7 +651,8 @@ func (t AnnotationTransformInput) appendCBOR(dst []byte) ([]byte, error) {
 }
 
 // DecodeCBOR decodes AnnotationTransformInput from canonical CBOR, dispatch-free. Unknown keys
-// are skipped.
+// are skipped; a map that leaves out a key its shape requires is refused,
+// naming the key, at this level and at every level the value nests.
 func (t *AnnotationTransformInput) DecodeCBOR(data []byte) error {
 	dec := &cborDec{data: data}
 	return t.decodeCBOR(dec)
@@ -661,6 +663,7 @@ func (t *AnnotationTransformInput) decodeCBOR(dec *cborDec) error {
 	if err != nil {
 		return err
 	}
+	var carried [2]bool
 	for i := 0; i < n; i++ {
 		key, err := dec.readTextString()
 		if err != nil {
@@ -668,6 +671,7 @@ func (t *AnnotationTransformInput) decodeCBOR(dec *cborDec) error {
 		}
 		switch key {
 		case "targets":
+			carried[0] = true
 			{
 				sn, err := dec.readArrayHeader()
 				if err != nil {
@@ -684,6 +688,7 @@ func (t *AnnotationTransformInput) decodeCBOR(dec *cborDec) error {
 				t.Targets = s
 			}
 		case "binding_keys":
+			carried[1] = true
 			{
 				sn, err := dec.readArrayHeader()
 				if err != nil {
@@ -729,16 +734,21 @@ func (t *AnnotationTransformInput) decodeCBOR(dec *cborDec) error {
 			}
 		}
 	}
+	for i, k := range [...]string{"targets", "binding_keys"} {
+		if !carried[i] {
+			return fmt.Errorf("abi: missing required field %q", k)
+		}
+	}
 	return nil
 }
 
 // DecodeCBORStrict decodes AnnotationTransformInput exactly as DecodeCBOR does, except
 // that a top-level key this shape does not declare is refused rather than
-// skipped, and so is a map missing a key the shape requires, each naming the
-// key. It is the entry point for a payload whose identity is carried by the
-// keys it holds, where skipping an unknown key or defaulting an absent one
-// would yield an empty value indistinguishable from a real one. The check
-// reads the map's own keys and does not descend.
+// skipped, naming the key. It is the entry point for a payload whose identity
+// is carried by the keys it holds, where skipping an unknown key would yield
+// an empty value indistinguishable from a real one. The check reads the map's
+// own keys and does not descend; a key the shape requires is refused at every
+// level by the decode itself, in the same words.
 func (t *AnnotationTransformInput) DecodeCBORStrict(data []byte) error {
 	if err := checkCBORKeySet(data, []string{"targets", "binding_keys", "sources", "settings"}, []string{"targets", "binding_keys"}); err != nil {
 		return err
@@ -778,7 +788,8 @@ func (t AnnotationTransformOutput) appendCBOR(dst []byte) ([]byte, error) {
 }
 
 // DecodeCBOR decodes AnnotationTransformOutput from canonical CBOR, dispatch-free. Unknown keys
-// are skipped.
+// are skipped; a map that leaves out a key its shape requires is refused,
+// naming the key, at this level and at every level the value nests.
 func (t *AnnotationTransformOutput) DecodeCBOR(data []byte) error {
 	dec := &cborDec{data: data}
 	return t.decodeCBOR(dec)
@@ -789,6 +800,7 @@ func (t *AnnotationTransformOutput) decodeCBOR(dec *cborDec) error {
 	if err != nil {
 		return err
 	}
+	var carried [1]bool
 	for i := 0; i < n; i++ {
 		key, err := dec.readTextString()
 		if err != nil {
@@ -796,6 +808,7 @@ func (t *AnnotationTransformOutput) decodeCBOR(dec *cborDec) error {
 		}
 		switch key {
 		case "injections":
+			carried[0] = true
 			{
 				sn, err := dec.readArrayHeader()
 				if err != nil {
@@ -823,16 +836,21 @@ func (t *AnnotationTransformOutput) decodeCBOR(dec *cborDec) error {
 			}
 		}
 	}
+	for i, k := range [...]string{"injections"} {
+		if !carried[i] {
+			return fmt.Errorf("abi: missing required field %q", k)
+		}
+	}
 	return nil
 }
 
 // DecodeCBORStrict decodes AnnotationTransformOutput exactly as DecodeCBOR does, except
 // that a top-level key this shape does not declare is refused rather than
-// skipped, and so is a map missing a key the shape requires, each naming the
-// key. It is the entry point for a payload whose identity is carried by the
-// keys it holds, where skipping an unknown key or defaulting an absent one
-// would yield an empty value indistinguishable from a real one. The check
-// reads the map's own keys and does not descend.
+// skipped, naming the key. It is the entry point for a payload whose identity
+// is carried by the keys it holds, where skipping an unknown key would yield
+// an empty value indistinguishable from a real one. The check reads the map's
+// own keys and does not descend; a key the shape requires is refused at every
+// level by the decode itself, in the same words.
 func (t *AnnotationTransformOutput) DecodeCBORStrict(data []byte) error {
 	if err := checkCBORKeySet(data, []string{"injections", "error"}, []string{"injections"}); err != nil {
 		return err
@@ -867,7 +885,8 @@ func (t AnnotationTarget) appendCBOR(dst []byte) ([]byte, error) {
 }
 
 // DecodeCBOR decodes AnnotationTarget from canonical CBOR, dispatch-free. Unknown keys
-// are skipped.
+// are skipped; a map that leaves out a key its shape requires is refused,
+// naming the key, at this level and at every level the value nests.
 func (t *AnnotationTarget) DecodeCBOR(data []byte) error {
 	dec := &cborDec{data: data}
 	return t.decodeCBOR(dec)
@@ -878,6 +897,7 @@ func (t *AnnotationTarget) decodeCBOR(dec *cborDec) error {
 	if err != nil {
 		return err
 	}
+	var carried [3]bool
 	for i := 0; i < n; i++ {
 		key, err := dec.readTextString()
 		if err != nil {
@@ -885,18 +905,21 @@ func (t *AnnotationTarget) decodeCBOR(dec *cborDec) error {
 		}
 		switch key {
 		case "boundary_path":
+			carried[0] = true
 			if s, err := dec.readTextString(); err != nil {
 				return err
 			} else {
 				t.BoundaryPath = s
 			}
 		case "component_name":
+			carried[1] = true
 			if s, err := dec.readTextString(); err != nil {
 				return err
 			} else {
 				t.ComponentName = s
 			}
 		case "annotations":
+			carried[2] = true
 			{
 				mn, err := dec.readArrayHeader()
 				if err != nil {
@@ -927,16 +950,21 @@ func (t *AnnotationTarget) decodeCBOR(dec *cborDec) error {
 			}
 		}
 	}
+	for i, k := range [...]string{"boundary_path", "component_name", "annotations"} {
+		if !carried[i] {
+			return fmt.Errorf("abi: missing required field %q", k)
+		}
+	}
 	return nil
 }
 
 // DecodeCBORStrict decodes AnnotationTarget exactly as DecodeCBOR does, except
 // that a top-level key this shape does not declare is refused rather than
-// skipped, and so is a map missing a key the shape requires, each naming the
-// key. It is the entry point for a payload whose identity is carried by the
-// keys it holds, where skipping an unknown key or defaulting an absent one
-// would yield an empty value indistinguishable from a real one. The check
-// reads the map's own keys and does not descend.
+// skipped, naming the key. It is the entry point for a payload whose identity
+// is carried by the keys it holds, where skipping an unknown key would yield
+// an empty value indistinguishable from a real one. The check reads the map's
+// own keys and does not descend; a key the shape requires is refused at every
+// level by the decode itself, in the same words.
 func (t *AnnotationTarget) DecodeCBORStrict(data []byte) error {
 	if err := checkCBORKeySet(data, []string{"boundary_path", "component_name", "annotations"}, []string{"boundary_path", "component_name", "annotations"}); err != nil {
 		return err
@@ -968,7 +996,8 @@ func (t AnnotationInjection) appendCBOR(dst []byte) ([]byte, error) {
 }
 
 // DecodeCBOR decodes AnnotationInjection from canonical CBOR, dispatch-free. Unknown keys
-// are skipped.
+// are skipped; a map that leaves out a key its shape requires is refused,
+// naming the key, at this level and at every level the value nests.
 func (t *AnnotationInjection) DecodeCBOR(data []byte) error {
 	dec := &cborDec{data: data}
 	return t.decodeCBOR(dec)
@@ -979,6 +1008,7 @@ func (t *AnnotationInjection) decodeCBOR(dec *cborDec) error {
 	if err != nil {
 		return err
 	}
+	var carried [4]bool
 	for i := 0; i < n; i++ {
 		key, err := dec.readTextString()
 		if err != nil {
@@ -986,24 +1016,28 @@ func (t *AnnotationInjection) decodeCBOR(dec *cborDec) error {
 		}
 		switch key {
 		case "boundary_path":
+			carried[0] = true
 			if s, err := dec.readTextString(); err != nil {
 				return err
 			} else {
 				t.BoundaryPath = s
 			}
 		case "component_name":
+			carried[1] = true
 			if s, err := dec.readTextString(); err != nil {
 				return err
 			} else {
 				t.ComponentName = s
 			}
 		case "annotation_key":
+			carried[2] = true
 			if s, err := dec.readTextString(); err != nil {
 				return err
 			} else {
 				t.AnnotationKey = s
 			}
 		case "annotation_value":
+			carried[3] = true
 			if v, err := dec.readByteString(); err != nil {
 				return err
 			} else {
@@ -1015,16 +1049,21 @@ func (t *AnnotationInjection) decodeCBOR(dec *cborDec) error {
 			}
 		}
 	}
+	for i, k := range [...]string{"boundary_path", "component_name", "annotation_key", "annotation_value"} {
+		if !carried[i] {
+			return fmt.Errorf("abi: missing required field %q", k)
+		}
+	}
 	return nil
 }
 
 // DecodeCBORStrict decodes AnnotationInjection exactly as DecodeCBOR does, except
 // that a top-level key this shape does not declare is refused rather than
-// skipped, and so is a map missing a key the shape requires, each naming the
-// key. It is the entry point for a payload whose identity is carried by the
-// keys it holds, where skipping an unknown key or defaulting an absent one
-// would yield an empty value indistinguishable from a real one. The check
-// reads the map's own keys and does not descend.
+// skipped, naming the key. It is the entry point for a payload whose identity
+// is carried by the keys it holds, where skipping an unknown key would yield
+// an empty value indistinguishable from a real one. The check reads the map's
+// own keys and does not descend; a key the shape requires is refused at every
+// level by the decode itself, in the same words.
 func (t *AnnotationInjection) DecodeCBORStrict(data []byte) error {
 	if err := checkCBORKeySet(data, []string{"boundary_path", "component_name", "annotation_key", "annotation_value"}, []string{"boundary_path", "component_name", "annotation_key", "annotation_value"}); err != nil {
 		return err
@@ -1052,7 +1091,8 @@ func (t AnnotationSource) appendCBOR(dst []byte) ([]byte, error) {
 }
 
 // DecodeCBOR decodes AnnotationSource from canonical CBOR, dispatch-free. Unknown keys
-// are skipped.
+// are skipped; a map that leaves out a key its shape requires is refused,
+// naming the key, at this level and at every level the value nests.
 func (t *AnnotationSource) DecodeCBOR(data []byte) error {
 	dec := &cborDec{data: data}
 	return t.decodeCBOR(dec)
@@ -1063,6 +1103,7 @@ func (t *AnnotationSource) decodeCBOR(dec *cborDec) error {
 	if err != nil {
 		return err
 	}
+	var carried [2]bool
 	for i := 0; i < n; i++ {
 		key, err := dec.readTextString()
 		if err != nil {
@@ -1070,12 +1111,14 @@ func (t *AnnotationSource) decodeCBOR(dec *cborDec) error {
 		}
 		switch key {
 		case "path":
+			carried[0] = true
 			if s, err := dec.readTextString(); err != nil {
 				return err
 			} else {
 				t.Path = s
 			}
 		case "content":
+			carried[1] = true
 			if s, err := dec.readTextString(); err != nil {
 				return err
 			} else {
@@ -1087,16 +1130,21 @@ func (t *AnnotationSource) decodeCBOR(dec *cborDec) error {
 			}
 		}
 	}
+	for i, k := range [...]string{"path", "content"} {
+		if !carried[i] {
+			return fmt.Errorf("abi: missing required field %q", k)
+		}
+	}
 	return nil
 }
 
 // DecodeCBORStrict decodes AnnotationSource exactly as DecodeCBOR does, except
 // that a top-level key this shape does not declare is refused rather than
-// skipped, and so is a map missing a key the shape requires, each naming the
-// key. It is the entry point for a payload whose identity is carried by the
-// keys it holds, where skipping an unknown key or defaulting an absent one
-// would yield an empty value indistinguishable from a real one. The check
-// reads the map's own keys and does not descend.
+// skipped, naming the key. It is the entry point for a payload whose identity
+// is carried by the keys it holds, where skipping an unknown key would yield
+// an empty value indistinguishable from a real one. The check reads the map's
+// own keys and does not descend; a key the shape requires is refused at every
+// level by the decode itself, in the same words.
 func (t *AnnotationSource) DecodeCBORStrict(data []byte) error {
 	if err := checkCBORKeySet(data, []string{"path", "content"}, []string{"path", "content"}); err != nil {
 		return err

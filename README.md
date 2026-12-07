@@ -16,6 +16,15 @@ forms, JSON text and canonical CBOR, whichever a socket carries. The
 codec is reflect-free and generated from the canonical schemas, so the
 wire shape stays byte-stable across every language.
 
+A decoder refuses a payload that leaves out a field its shape requires,
+naming the field, at every level the payload nests: every codec does so
+on the canonical CBOR form, and the Rust and TypeScript codecs on the
+JSON form too, where the Go codec's JSON decoder gives an absent field
+its zero value and only its strict entry point refuses one, at the top
+level. A field counts as present whatever its value, so an empty list
+passes; a required list that is empty crosses as an empty list, never as
+`null`, on both wire forms.
+
 The codec is consumable on its own: a plugin author working directly
 against the raw Extism runtime depends on `aggrega-abi` alone. The
 language Plugin Development Kits depend on `aggrega-abi` and re-export

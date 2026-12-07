@@ -9,7 +9,7 @@
 import { readJSONMembers, readOrderedObject, writeOrderedObject } from "./orderedmap_gen.ts";
 import {
   writeHead, writeInt, writeText, writeBytes, writeBool, writeFloat,
-  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec, duplicateKeyError,
+  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec, duplicateKeyError, requireKeys,
 } from "./cbor_gen.ts";
 
 function jstr(s: string): string {
@@ -236,7 +236,13 @@ export function encodeMaintainer(v: Maintainer): string {
 }
 
 export function decodeMaintainer(data: string): Maintainer {
-  return JSON.parse(data) as Maintainer;
+  const o: any = JSON.parse(data);
+  checkKeysMaintainer(o);
+  return o as Maintainer;
+}
+
+function checkKeysMaintainer(o: any): void {
+  requireKeys(o, ["name"]);
 }
 
 export function encodeFieldProvenance(v: FieldProvenance): string {
@@ -250,7 +256,14 @@ export function encodeFieldProvenance(v: FieldProvenance): string {
 }
 
 export function decodeFieldProvenance(data: string): FieldProvenance {
-  return JSON.parse(data) as FieldProvenance;
+  const o: any = JSON.parse(data);
+  checkKeysFieldProvenance(o);
+  return o as FieldProvenance;
+}
+
+function checkKeysFieldProvenance(o: any): void {
+  requireKeys(o, ["origin"]);
+  if (o["overridden_annotation"] != null) checkKeysFieldProvenance(o["overridden_annotation"]);
 }
 
 export function encodeAttachmentConnection(v: AttachmentConnection): string {
@@ -261,7 +274,13 @@ export function encodeAttachmentConnection(v: AttachmentConnection): string {
 }
 
 export function decodeAttachmentConnection(data: string): AttachmentConnection {
-  return JSON.parse(data) as AttachmentConnection;
+  const o: any = JSON.parse(data);
+  checkKeysAttachmentConnection(o);
+  return o as AttachmentConnection;
+}
+
+function checkKeysAttachmentConnection(o: any): void {
+  requireKeys(o, ["socket", "alias"]);
 }
 
 export function encodeIRFeatureEntry(v: IRFeatureEntry): string {
@@ -311,7 +330,15 @@ export function decodeIRFeatureEntry(data: string): IRFeatureEntry {
       case "realization": o["realization"] = JSON.parse(raw); break;
     }
   });
+  checkKeysIRFeatureEntry(o);
   return o as IRFeatureEntry;
+}
+
+function checkKeysIRFeatureEntry(o: any): void {
+  requireKeys(o, ["type", "resolved_version"]);
+  if (o["values_provenance"] instanceof Map) for (const e0 of o["values_provenance"].values()) { if (e0 != null) checkKeysFieldProvenance(e0); }
+  if (o["infra_provenance"] instanceof Map) for (const e0 of o["infra_provenance"].values()) { if (e0 != null) checkKeysFieldProvenance(e0); }
+  if (o["connection"] != null) checkKeysAttachmentConnection(o["connection"]);
 }
 
 export function encodeIRBoundaryFeature(v: IRBoundaryFeature): string {
@@ -324,7 +351,13 @@ export function encodeIRBoundaryFeature(v: IRBoundaryFeature): string {
 }
 
 export function decodeIRBoundaryFeature(data: string): IRBoundaryFeature {
-  return JSON.parse(data) as IRBoundaryFeature;
+  const o: any = JSON.parse(data);
+  checkKeysIRBoundaryFeature(o);
+  return o as IRBoundaryFeature;
+}
+
+function checkKeysIRBoundaryFeature(o: any): void {
+  requireKeys(o, ["type"]);
 }
 
 export function encodeCatalogMetadata(v: CatalogMetadata): string {
@@ -338,7 +371,14 @@ export function encodeCatalogMetadata(v: CatalogMetadata): string {
 }
 
 export function decodeCatalogMetadata(data: string): CatalogMetadata {
-  return JSON.parse(data) as CatalogMetadata;
+  const o: any = JSON.parse(data);
+  checkKeysCatalogMetadata(o);
+  return o as CatalogMetadata;
+}
+
+function checkKeysCatalogMetadata(o: any): void {
+  if (o === null || typeof o !== "object") return;
+  if (Array.isArray(o["maintainers"])) for (const e0 of o["maintainers"]) { if (e0 != null) checkKeysMaintainer(e0); }
 }
 
 export function encodeIRNode(v: IRNode): string {
@@ -386,7 +426,13 @@ export function decodeIRNode(data: string): IRNode {
       case "sensitive_payload_leaves": o["sensitive_payload_leaves"] = JSON.parse(raw); break;
     }
   });
+  checkKeysIRNode(o);
   return o as IRNode;
+}
+
+function checkKeysIRNode(o: any): void {
+  requireKeys(o, ["labels", "component", "resolved_version"]);
+  if (o["catalog_metadata"] != null) checkKeysCatalogMetadata(o["catalog_metadata"]);
 }
 
 export function encodeIREdge(v: IREdge): string {
@@ -407,7 +453,13 @@ export function encodeIREdge(v: IREdge): string {
 }
 
 export function decodeIREdge(data: string): IREdge {
-  return JSON.parse(data) as IREdge;
+  const o: any = JSON.parse(data);
+  checkKeysIREdge(o);
+  return o as IREdge;
+}
+
+function checkKeysIREdge(o: any): void {
+  requireKeys(o, ["source", "target", "socket_declaration"]);
 }
 
 export function encodeIRMetadata(v: IRMetadata): string {
@@ -417,7 +469,13 @@ export function encodeIRMetadata(v: IRMetadata): string {
 }
 
 export function decodeIRMetadata(data: string): IRMetadata {
-  return JSON.parse(data) as IRMetadata;
+  const o: any = JSON.parse(data);
+  checkKeysIRMetadata(o);
+  return o as IRMetadata;
+}
+
+function checkKeysIRMetadata(o: any): void {
+  requireKeys(o, ["aggregate_name"]);
 }
 
 export function encodeIRProvenance(v: IRProvenance): string {
@@ -431,7 +489,13 @@ export function encodeIRProvenance(v: IRProvenance): string {
 }
 
 export function decodeIRProvenance(data: string): IRProvenance {
-  return JSON.parse(data) as IRProvenance;
+  const o: any = JSON.parse(data);
+  checkKeysIRProvenance(o);
+  return o as IRProvenance;
+}
+
+function checkKeysIRProvenance(o: any): void {
+  requireKeys(o, ["schema_version", "compiler_version", "aggregate_version", "manifest_version", "release_version"]);
 }
 
 export function encodeIRSpec(v: IRSpec): string {
@@ -459,7 +523,15 @@ export function decodeIRSpec(data: string): IRSpec {
       case "provenance": o["provenance"] = JSON.parse(raw); break;
     }
   });
+  checkKeysIRSpec(o);
   return o as IRSpec;
+}
+
+function checkKeysIRSpec(o: any): void {
+  requireKeys(o, ["nodes", "edges", "values_mapping", "infra_mapping", "feature_values_mapping", "provenance"]);
+  if (Array.isArray(o["edges"])) for (const e0 of o["edges"]) { if (e0 != null) checkKeysIREdge(e0); }
+  if (o["boundary_features"] instanceof Map) for (const e0 of o["boundary_features"].values()) { if (e0 instanceof Map) for (const e1 of e0.values()) { if (e1 != null) checkKeysIRBoundaryFeature(e1); } }
+  if (o["provenance"] != null) checkKeysIRProvenance(o["provenance"]);
 }
 
 export function encodeIRGraph(v: IRGraph): string {
@@ -481,7 +553,13 @@ export function decodeIRGraph(data: string): IRGraph {
       case "spec": o["spec"] = decodeIRSpec(raw); break;
     }
   });
+  checkKeysIRGraph(o);
   return o as IRGraph;
+}
+
+function checkKeysIRGraph(o: any): void {
+  requireKeys(o, ["apiVersion", "kind", "metadata", "spec"]);
+  if (o["metadata"] != null) checkKeysIRMetadata(o["metadata"]);
 }
 
 export function encodeCBORMaintainer(v: Maintainer): Uint8Array {
@@ -524,6 +602,7 @@ export function decodeCBORMaintainerFrom(dec: CborDec): Maintainer {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["name"]);
   return o as Maintainer;
 }
 
@@ -579,6 +658,7 @@ export function decodeCBORFieldProvenanceFrom(dec: CborDec): FieldProvenance {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["origin"]);
   return o as FieldProvenance;
 }
 
@@ -613,6 +693,7 @@ export function decodeCBORAttachmentConnectionFrom(dec: CborDec): AttachmentConn
       default: dec.skip();
     }
   }
+  requireKeys(o, ["socket", "alias"]);
   return o as AttachmentConnection;
 }
 
@@ -781,6 +862,7 @@ export function decodeCBORIRFeatureEntryFrom(dec: CborDec): IRFeatureEntry {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["type", "resolved_version"]);
   return o as IRFeatureEntry;
 }
 
@@ -836,6 +918,7 @@ export function decodeCBORIRBoundaryFeatureFrom(dec: CborDec): IRBoundaryFeature
       default: dec.skip();
     }
   }
+  requireKeys(o, ["type"]);
   return o as IRBoundaryFeature;
 }
 
@@ -1065,6 +1148,7 @@ export function decodeCBORIRNodeFrom(dec: CborDec): IRNode {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["labels", "component", "resolved_version"]);
   return o as IRNode;
 }
 
@@ -1162,6 +1246,7 @@ export function decodeCBORIREdgeFrom(dec: CborDec): IREdge {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["source", "target", "socket_declaration"]);
   return o as IREdge;
 }
 
@@ -1193,6 +1278,7 @@ export function decodeCBORIRMetadataFrom(dec: CborDec): IRMetadata {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["aggregate_name"]);
   return o as IRMetadata;
 }
 
@@ -1236,6 +1322,7 @@ export function decodeCBORIRProvenanceFrom(dec: CborDec): IRProvenance {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["schema_version", "compiler_version", "aggregate_version", "manifest_version", "release_version"]);
   return o as IRProvenance;
 }
 
@@ -1350,6 +1437,7 @@ export function decodeCBORIRSpecFrom(dec: CborDec): IRSpec {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["nodes", "edges", "values_mapping", "infra_mapping", "feature_values_mapping", "provenance"]);
   return o as IRSpec;
 }
 
@@ -1390,6 +1478,7 @@ export function decodeCBORIRGraphFrom(dec: CborDec): IRGraph {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["apiVersion", "kind", "metadata", "spec"]);
   return o as IRGraph;
 }
 

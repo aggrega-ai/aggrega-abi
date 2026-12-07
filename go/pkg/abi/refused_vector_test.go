@@ -19,11 +19,11 @@ import (
 // two cannot stand in for each other — a decoder that keeps one of two repeated
 // keys reads every well-formed vector correctly.
 //
-// The order-preserving map's array form is what these pin. A map entry is a
-// two-element array of a text key and a value, and a key appears once. A decoder
-// that met a repeated key and kept either value would be choosing silently which
-// of the two the sender meant, so it refuses instead, naming the key; an entry of
-// any other shape is refused as well. Every language's decoder is held to the
+// The order-preserving map's array form is the first fault these pin. A map
+// entry is a two-element array of a text key and a value, and a key appears once.
+// A decoder that met a repeated key and kept either value would be choosing
+// silently which of the two the sender meant, so it refuses instead, naming the
+// key; an entry of any other shape is refused as well. Every language's decoder is held to the
 // same vectors, and the compiler's independent byte-parity oracle confirms, with a
 // decoder this schema did not generate, that each vector is well-formed CBOR
 // whose only fault is the one its name states.
@@ -77,6 +77,71 @@ func decodeWithoutPanic(decode func() error) (err error) {
 		}
 	}()
 	return decode()
+}
+
+// A payload that leaves out a key its shape requires is the second fault the
+// refused vectors pin. Each is a committed vector pair's binary form with one
+// required key removed and nothing else changed: the first key a socket's output
+// requires, or the first a guest's input requires where the socket's output
+// requires none, sampled once per generated codec, and one key removed a level
+// down, inside the value a provider renders from. Every decoder of the shape
+// refuses it, naming the key, at whatever level the key is missing. A decoder that
+// defaulted the key instead would hand its reader an empty value it cannot tell
+// from a real one.
+
+// TestMissingRequiredKeyVectors holds each binding decoder, through both its
+// decode entry points, to refusing a payload missing a required key, naming it.
+func TestMissingRequiredKeyVectors(t *testing.T) {
+	t.Parallel()
+
+	t.Run("PolicyOutput", func(t *testing.T) {
+		t.Parallel()
+		refuseCBORGolden[abi.PolicyOutput](t, "MissingKeyPolicyOutput", `missing required field "results"`)
+	})
+	t.Run("ParseOutput", func(t *testing.T) {
+		t.Parallel()
+		refuseCBORGolden[abi.ParseOutput](t, "MissingKeyParseOutput", `missing required field "tree"`)
+	})
+	t.Run("MutatorOutput", func(t *testing.T) {
+		t.Parallel()
+		refuseCBORGolden[abi.MutatorOutput](t, "MissingKeyMutatorOutput", `missing required field "patches"`)
+	})
+	t.Run("LinterOutput", func(t *testing.T) {
+		t.Parallel()
+		refuseCBORGolden[abi.LinterOutput](t, "MissingKeyLinterOutput", `missing required field "findings"`)
+	})
+	t.Run("AnnotationTransformOutput", func(t *testing.T) {
+		t.Parallel()
+		refuseCBORGolden[abi.AnnotationTransformOutput](t, "MissingKeyAnnotationTransformOutput", `missing required field "injections"`)
+	})
+	t.Run("RenderNodeOutput", func(t *testing.T) {
+		t.Parallel()
+		refuseCBORGolden[abi.RenderNodeOutput](t, "MissingKeyRenderNodeOutput", `missing required field "files"`)
+	})
+	t.Run("ImportInput", func(t *testing.T) {
+		t.Parallel()
+		refuseCBORGolden[abi.ImportInput](t, "MissingKeyImportInput", `missing required field "format"`)
+	})
+	t.Run("FRPStepInput", func(t *testing.T) {
+		t.Parallel()
+		refuseCBORGolden[abi.FRPStepInput](t, "MissingKeyFRPStepInput", `missing required field "documents"`)
+	})
+	t.Run("PluginDescriptor", func(t *testing.T) {
+		t.Parallel()
+		refuseCBORGolden[abi.PluginDescriptor](t, "MissingKeyPluginDescriptor", `missing required field "abi_version"`)
+	})
+	t.Run("CLIRunInput", func(t *testing.T) {
+		t.Parallel()
+		refuseCBORGolden[abi.CLIRunInput](t, "MissingKeyCLIRunInput", `missing required field "command"`)
+	})
+	t.Run("IRGraph", func(t *testing.T) {
+		t.Parallel()
+		refuseCBORGolden[abi.IRGraph](t, "MissingKeyIRGraph", `missing required field "apiVersion"`)
+	})
+	t.Run("NestedInRenderNodeInput", func(t *testing.T) {
+		t.Parallel()
+		refuseCBORGolden[abi.RenderNodeInput](t, "MissingKeyRenderNodeInputNode", `missing required field "id"`)
+	})
 }
 
 // TestRefusedVectors holds the order-preserving map's decoders to the vectors

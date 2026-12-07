@@ -9,7 +9,7 @@
 import { readJSONMembers, readOrderedObject, writeOrderedObject } from "./orderedmap_gen.ts";
 import {
   writeHead, writeInt, writeText, writeBytes, writeBool, writeFloat,
-  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec, duplicateKeyError,
+  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec, duplicateKeyError, requireKeys,
 } from "./cbor_gen.ts";
 
 function jstr(s: string): string {
@@ -94,7 +94,14 @@ export function decodeMutatorInput(data: string): MutatorInput {
       case "settings": o["settings"] = JSON.parse(raw); break;
     }
   });
+  checkKeysMutatorInput(o);
   return o as MutatorInput;
+}
+
+function checkKeysMutatorInput(o: any): void {
+  requireKeys(o, ["compilation_context", "graph"]);
+  if (o["compilation_context"] != null) checkKeysCompilationContext(o["compilation_context"]);
+  if (Array.isArray(o["sources"])) for (const e0 of o["sources"]) { if (e0 != null) checkKeysMutatorSource(e0); }
 }
 
 export function encodeMutatorOutput(v: MutatorOutput): string {
@@ -105,7 +112,13 @@ export function encodeMutatorOutput(v: MutatorOutput): string {
 }
 
 export function decodeMutatorOutput(data: string): MutatorOutput {
-  return JSON.parse(data) as MutatorOutput;
+  const o: any = JSON.parse(data);
+  checkKeysMutatorOutput(o);
+  return o as MutatorOutput;
+}
+
+function checkKeysMutatorOutput(o: any): void {
+  requireKeys(o, ["patches"]);
 }
 
 export function encodeCompilationContext(v: CompilationContext): string {
@@ -116,7 +129,13 @@ export function encodeCompilationContext(v: CompilationContext): string {
 }
 
 export function decodeCompilationContext(data: string): CompilationContext {
-  return JSON.parse(data) as CompilationContext;
+  const o: any = JSON.parse(data);
+  checkKeysCompilationContext(o);
+  return o as CompilationContext;
+}
+
+function checkKeysCompilationContext(o: any): void {
+  requireKeys(o, ["release_name", "environment"]);
 }
 
 export function encodeMutatorGraph(v: MutatorGraph): string {
@@ -132,7 +151,12 @@ export function decodeMutatorGraph(data: string): MutatorGraph {
       case "nodes": o["nodes"] = readOrderedObject(raw, (r0) => decodeMutatorNode(r0)); break;
     }
   });
+  checkKeysMutatorGraph(o);
   return o as MutatorGraph;
+}
+
+function checkKeysMutatorGraph(o: any): void {
+  requireKeys(o, ["nodes"]);
 }
 
 export function encodeMutatorNode(v: MutatorNode): string {
@@ -154,7 +178,12 @@ export function decodeMutatorNode(data: string): MutatorNode {
       case "values": o["values"] = readOrderedObject(raw, (r0) => JSON.parse(r0)); break;
     }
   });
+  checkKeysMutatorNode(o);
   return o as MutatorNode;
+}
+
+function checkKeysMutatorNode(o: any): void {
+  requireKeys(o, ["component", "resolved_version", "labels"]);
 }
 
 export function encodeMutatorSource(v: MutatorSource): string {
@@ -165,7 +194,13 @@ export function encodeMutatorSource(v: MutatorSource): string {
 }
 
 export function decodeMutatorSource(data: string): MutatorSource {
-  return JSON.parse(data) as MutatorSource;
+  const o: any = JSON.parse(data);
+  checkKeysMutatorSource(o);
+  return o as MutatorSource;
+}
+
+function checkKeysMutatorSource(o: any): void {
+  requireKeys(o, ["path", "content"]);
 }
 
 export function encodeCBORMutatorInput(v: MutatorInput): Uint8Array {
@@ -217,6 +252,7 @@ export function decodeCBORMutatorInputFrom(dec: CborDec): MutatorInput {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["compilation_context", "graph"]);
   return o as MutatorInput;
 }
 
@@ -260,6 +296,7 @@ export function decodeCBORMutatorOutputFrom(dec: CborDec): MutatorOutput {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["patches"]);
   return o as MutatorOutput;
 }
 
@@ -294,6 +331,7 @@ export function decodeCBORCompilationContextFrom(dec: CborDec): CompilationConte
       default: dec.skip();
     }
   }
+  requireKeys(o, ["release_name", "environment"]);
   return o as CompilationContext;
 }
 
@@ -333,6 +371,7 @@ export function decodeCBORMutatorGraphFrom(dec: CborDec): MutatorGraph {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["nodes"]);
   return o as MutatorGraph;
 }
 
@@ -392,6 +431,7 @@ export function decodeCBORMutatorNodeFrom(dec: CborDec): MutatorNode {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["component", "resolved_version", "labels"]);
   return o as MutatorNode;
 }
 
@@ -426,6 +466,7 @@ export function decodeCBORMutatorSourceFrom(dec: CborDec): MutatorSource {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["path", "content"]);
   return o as MutatorSource;
 }
 

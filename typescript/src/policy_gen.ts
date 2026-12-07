@@ -7,11 +7,11 @@
 // aggrega-cli checkout.
 
 import { type IRGraph, encodeIRGraph, decodeIRGraph } from "./ir_gen.ts";
-import { type Diagnostic, encodeDiagnostic } from "./diagnostic_gen.ts";
-import { readJSONMembers } from "./orderedmap_gen.ts";
+import { type Diagnostic, encodeDiagnostic, decodeDiagnostic } from "./diagnostic_gen.ts";
+import { readJSONMembers, readJSONArray } from "./orderedmap_gen.ts";
 import {
   writeHead, writeInt, writeText, writeBytes, writeBool, writeFloat,
-  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec,
+  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec, requireKeys,
 } from "./cbor_gen.ts";
 import { appendCBORIRGraph, decodeCBORIRGraphFrom } from "./ir_gen.ts";
 import { appendCBORDiagnostic, decodeCBORDiagnosticFrom } from "./diagnostic_gen.ts";
@@ -106,7 +106,14 @@ export function decodePolicyInput(data: string): PolicyInput {
       case "settings": o["settings"] = JSON.parse(raw); break;
     }
   });
+  checkKeysPolicyInput(o);
   return o as PolicyInput;
+}
+
+function checkKeysPolicyInput(o: any): void {
+  requireKeys(o, ["graph", "precalculated_paths"]);
+  if (Array.isArray(o["precalculated_paths"])) for (const e0 of o["precalculated_paths"]) { if (e0 != null) checkKeysPrecalculatedPath(e0); }
+  if (Array.isArray(o["sources"])) for (const e0 of o["sources"]) { if (e0 != null) checkKeysPolicySource(e0); }
 }
 
 export function encodePolicyOutput(v: PolicyOutput): string {
@@ -117,7 +124,19 @@ export function encodePolicyOutput(v: PolicyOutput): string {
 }
 
 export function decodePolicyOutput(data: string): PolicyOutput {
-  return JSON.parse(data) as PolicyOutput;
+  const o: any = {};
+  readJSONMembers(data, (k, raw) => {
+    switch (k) {
+      case "results": o["results"] = readJSONArray(raw, (r0) => decodeDiagnostic(r0)); break;
+      case "error": o["error"] = JSON.parse(raw); break;
+    }
+  });
+  checkKeysPolicyOutput(o);
+  return o as PolicyOutput;
+}
+
+function checkKeysPolicyOutput(o: any): void {
+  requireKeys(o, ["results"]);
 }
 
 export function encodeRenderPolicyInput(v: RenderPolicyInput): string {
@@ -129,7 +148,15 @@ export function encodeRenderPolicyInput(v: RenderPolicyInput): string {
 }
 
 export function decodeRenderPolicyInput(data: string): RenderPolicyInput {
-  return JSON.parse(data) as RenderPolicyInput;
+  const o: any = JSON.parse(data);
+  checkKeysRenderPolicyInput(o);
+  return o as RenderPolicyInput;
+}
+
+function checkKeysRenderPolicyInput(o: any): void {
+  requireKeys(o, ["artifacts"]);
+  if (Array.isArray(o["artifacts"])) for (const e0 of o["artifacts"]) { if (e0 != null) checkKeysRenderedArtifact(e0); }
+  if (Array.isArray(o["sources"])) for (const e0 of o["sources"]) { if (e0 != null) checkKeysPolicySource(e0); }
 }
 
 export function encodeRenderedArtifact(v: RenderedArtifact): string {
@@ -142,7 +169,13 @@ export function encodeRenderedArtifact(v: RenderedArtifact): string {
 }
 
 export function decodeRenderedArtifact(data: string): RenderedArtifact {
-  return JSON.parse(data) as RenderedArtifact;
+  const o: any = JSON.parse(data);
+  checkKeysRenderedArtifact(o);
+  return o as RenderedArtifact;
+}
+
+function checkKeysRenderedArtifact(o: any): void {
+  requireKeys(o, ["path", "content"]);
 }
 
 export function encodePolicySource(v: PolicySource): string {
@@ -153,7 +186,13 @@ export function encodePolicySource(v: PolicySource): string {
 }
 
 export function decodePolicySource(data: string): PolicySource {
-  return JSON.parse(data) as PolicySource;
+  const o: any = JSON.parse(data);
+  checkKeysPolicySource(o);
+  return o as PolicySource;
+}
+
+function checkKeysPolicySource(o: any): void {
+  requireKeys(o, ["path", "content"]);
 }
 
 export function encodePrecalculatedPath(v: PrecalculatedPath): string {
@@ -165,7 +204,13 @@ export function encodePrecalculatedPath(v: PrecalculatedPath): string {
 }
 
 export function decodePrecalculatedPath(data: string): PrecalculatedPath {
-  return JSON.parse(data) as PrecalculatedPath;
+  const o: any = JSON.parse(data);
+  checkKeysPrecalculatedPath(o);
+  return o as PrecalculatedPath;
+}
+
+function checkKeysPrecalculatedPath(o: any): void {
+  requireKeys(o, ["path_id", "nodes", "attached_features"]);
 }
 
 export function encodeCBORPolicyInput(v: PolicyInput): Uint8Array {
@@ -223,6 +268,7 @@ export function decodeCBORPolicyInputFrom(dec: CborDec): PolicyInput {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["graph", "precalculated_paths"]);
   return o as PolicyInput;
 }
 
@@ -266,6 +312,7 @@ export function decodeCBORPolicyOutputFrom(dec: CborDec): PolicyOutput {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["results"]);
   return o as PolicyOutput;
 }
 
@@ -321,6 +368,7 @@ export function decodeCBORRenderPolicyInputFrom(dec: CborDec): RenderPolicyInput
       default: dec.skip();
     }
   }
+  requireKeys(o, ["artifacts"]);
   return o as RenderPolicyInput;
 }
 
@@ -367,6 +415,7 @@ export function decodeCBORRenderedArtifactFrom(dec: CborDec): RenderedArtifact {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["path", "content"]);
   return o as RenderedArtifact;
 }
 
@@ -401,6 +450,7 @@ export function decodeCBORPolicySourceFrom(dec: CborDec): PolicySource {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["path", "content"]);
   return o as PolicySource;
 }
 
@@ -450,6 +500,7 @@ export function decodeCBORPrecalculatedPathFrom(dec: CborDec): PrecalculatedPath
       default: dec.skip();
     }
   }
+  requireKeys(o, ["path_id", "nodes", "attached_features"]);
   return o as PrecalculatedPath;
 }
 

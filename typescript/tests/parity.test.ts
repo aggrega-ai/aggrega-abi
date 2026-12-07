@@ -293,6 +293,9 @@ const vectors: Array<[string, string]> = [
   ["RenderPolicyInput", "RenderPolicyInput"],
   ["AnnotationTransformInput", "AnnotationTransformInput"],
   ["AnnotationTransformOutput", "AnnotationTransformOutput"],
+  // The annotation-transform input with both of its required lists empty: an empty
+  // required list crosses as an empty list on both wires, never as a null.
+  ["EmptyRequiredListsAnnotationTransformInput", "AnnotationTransformInput"],
   ["MutatorInputSources", "MutatorInput"],
   // The map-order probe vectors carry one golden pair per map-owning payload, with
   // every map that payload declares populated by a probe key set. Map-key ordering
@@ -491,9 +494,11 @@ test("an empty order-preserving field is omitted and a populated one is emitted"
 // vector pair holds the decoder to what it must read; a refused vector holds it to
 // what it must not, and the two cannot stand in for each other — a decoder that
 // kept one of two repeated keys would read every well-formed vector correctly.
-// These pin the order-preserving map's array form; the same vectors bind the Go and
-// Rust decoders, and the compiler's independent byte-parity oracle confirms each is
-// well-formed CBOR whose only fault is the one its name states.
+// These pin the order-preserving map's array form, and a payload leaving out a key
+// its shape requires — a committed vector's binary form with one required key
+// removed, once per generated codec and once a level down; the same vectors bind
+// the Go and Rust decoders, and the compiler's independent byte-parity oracle
+// confirms each is well-formed CBOR whose only fault is the one its name states.
 const refusedSuffix = ".refused-cbor.hex";
 
 // The refused vectors, each with the decoder that must refuse it and a fragment
@@ -502,6 +507,18 @@ const refusedVectors: Array<[string, string, string]> = [
   ["MapOrderMutatorNodeRepeatedKey", "MutatorNode", 'duplicate key "a"'],
   ["MapOrderMutatorNodeEntryArity", "MutatorNode", "holds 3 items, want 2"],
   ["MapOrderMutatorNodeEntryKeyNotText", "MutatorNode", "expected text string"],
+  ["MissingKeyPolicyOutput", "PolicyOutput", 'missing required field "results"'],
+  ["MissingKeyParseOutput", "ParseOutput", 'missing required field "tree"'],
+  ["MissingKeyMutatorOutput", "MutatorOutput", 'missing required field "patches"'],
+  ["MissingKeyLinterOutput", "LinterOutput", 'missing required field "findings"'],
+  ["MissingKeyAnnotationTransformOutput", "AnnotationTransformOutput", 'missing required field "injections"'],
+  ["MissingKeyRenderNodeOutput", "RenderNodeOutput", 'missing required field "files"'],
+  ["MissingKeyImportInput", "ImportInput", 'missing required field "format"'],
+  ["MissingKeyFRPStepInput", "FRPStepInput", 'missing required field "documents"'],
+  ["MissingKeyPluginDescriptor", "PluginDescriptor", 'missing required field "abi_version"'],
+  ["MissingKeyCLIRunInput", "CLIRunInput", 'missing required field "command"'],
+  ["MissingKeyIRGraph", "IRGraph", 'missing required field "apiVersion"'],
+  ["MissingKeyRenderNodeInputNode", "RenderNodeInput", 'missing required field "id"'],
 ];
 
 function refusedCbor(name: string): Uint8Array {
@@ -522,6 +539,49 @@ for (const [file, type, want] of refusedVectors) {
     );
   });
 }
+
+// The text decoder refuses the same payloads the binary one does: a committed JSON
+// golden with one required key removed, at the top level and a level down, is
+// refused naming the key, as the binary form of it is above.
+const missingKeyText: Array<[string, string, string[], string]> = [
+  ["CLIRunInput", "CLIRunInput", ["command"], 'missing required field "command"'],
+  ["ErrorEnvelopePolicyOutput", "PolicyOutput", ["results"], 'missing required field "results"'],
+  ["RenderNodeInput", "RenderNodeInput", ["node", "id"], 'missing required field "id"'],
+  ["PolicyInput", "PolicyInput", ["graph", "apiVersion"], 'missing required field "apiVersion"'],
+  ["RenderPolicyInput", "RenderPolicyInput", ["artifacts", "0", "path"], 'missing required field "path"'],
+];
+
+for (const [file, type, path, want] of missingKeyText) {
+  test(`${file} without ${path.join(".")} is refused on the JSON wire`, () => {
+    const doc = JSON.parse(goldenJson(file));
+    let holder = doc;
+    for (const k of path.slice(0, -1)) holder = holder[k];
+    assert.ok(path[path.length - 1] in holder, `${file} carries no ${path.join(".")} to remove`);
+    delete holder[path[path.length - 1]];
+    const decodeJson = codec(`decode${type}`);
+    assert.throws(
+      () => decodeJson(JSON.stringify(doc)),
+      (err: unknown) => err instanceof Error && err.message.includes(want),
+      `${file} without ${path.join(".")} must be refused with an error carrying ${JSON.stringify(want)}`,
+    );
+  });
+}
+
+// The value a producer builds holding nothing writes the committed empty-list bytes
+// on both wires, and decoding those bytes yields lists rather than nulls.
+test("empty required lists are written and read as empty lists", () => {
+  const name = "EmptyRequiredListsAnnotationTransformInput";
+  const empty = { targets: [], binding_keys: [] };
+  assert.equal(codec("encodeAnnotationTransformInput")(empty), goldenJson(name), `${name} JSON wire`);
+  assert.equal(toHex(codec("encodeCBORAnnotationTransformInput")(empty) as Uint8Array), goldenCbor(name), `${name} CBOR wire`);
+  for (const back of [
+    codec("decodeAnnotationTransformInput")(goldenJson(name)),
+    codec("decodeCBORAnnotationTransformInput")(fromHex(goldenCbor(name))),
+  ] as Array<{ targets: unknown; binding_keys: unknown }>) {
+    assert.deepEqual(back.targets, [], `${name} decoded targets as ${JSON.stringify(back.targets)}`);
+    assert.deepEqual(back.binding_keys, [], `${name} decoded binding_keys as ${JSON.stringify(back.binding_keys)}`);
+  }
+});
 
 // The float-boundary suite carries values a JSON number cannot express (NaN,
 // ±Inf, −0.0) as the raw f64 bits, so the CBOR CDE §4.2 float rule is proven

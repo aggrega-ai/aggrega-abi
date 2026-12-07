@@ -6,11 +6,11 @@
 // Regenerate with `go generate ./internal/tools/typegen` from the
 // aggrega-cli checkout.
 
-import { type Diagnostic, encodeDiagnostic } from "./diagnostic_gen.ts";
-import { readJSONMembers, readOrderedObject, writeOrderedObject } from "./orderedmap_gen.ts";
+import { type Diagnostic, encodeDiagnostic, decodeDiagnostic } from "./diagnostic_gen.ts";
+import { readJSONMembers, readOrderedObject, readJSONArray, writeOrderedObject } from "./orderedmap_gen.ts";
 import {
   writeHead, writeInt, writeText, writeBytes, writeBool, writeFloat,
-  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec, duplicateKeyError,
+  sortKeys, b64decode, b64encode, utf8Encode, utf8Decode, CborDec, duplicateKeyError, requireKeys,
 } from "./cbor_gen.ts";
 import { appendCBORDiagnostic, decodeCBORDiagnosticFrom } from "./diagnostic_gen.ts";
 
@@ -138,7 +138,13 @@ export function decodeFRPStepInput(data: string): FRPStepInput {
       case "preceding_steps": o["preceding_steps"] = JSON.parse(raw); break;
     }
   });
+  checkKeysFRPStepInput(o);
   return o as FRPStepInput;
+}
+
+function checkKeysFRPStepInput(o: any): void {
+  requireKeys(o, ["documents", "context", "step_index"]);
+  if (Array.isArray(o["preceding_steps"])) for (const e0 of o["preceding_steps"]) { if (e0 != null) checkKeysPrecedingStep(e0); }
 }
 
 export function encodeFRPStepOutput(v: FRPStepOutput): string {
@@ -157,12 +163,19 @@ export function decodeFRPStepOutput(data: string): FRPStepOutput {
     switch (k) {
       case "patches": o["patches"] = JSON.parse(raw); break;
       case "side_effects": o["side_effects"] = JSON.parse(raw); break;
-      case "diagnostics": o["diagnostics"] = JSON.parse(raw); break;
+      case "diagnostics": o["diagnostics"] = readJSONArray(raw, (r0) => decodeDiagnostic(r0)); break;
       case "outputs": o["outputs"] = readOrderedObject(raw, (r0) => JSON.parse(r0)); break;
       case "error": o["error"] = JSON.parse(raw); break;
     }
   });
+  checkKeysFRPStepOutput(o);
   return o as FRPStepOutput;
+}
+
+function checkKeysFRPStepOutput(o: any): void {
+  if (o === null || typeof o !== "object") return;
+  if (Array.isArray(o["patches"])) for (const e0 of o["patches"]) { if (e0 != null) checkKeysJSONPatchOp(e0); }
+  if (Array.isArray(o["side_effects"])) for (const e0 of o["side_effects"]) { if (e0 != null) checkKeysSideEffect(e0); }
 }
 
 export function encodeDocumentSet(v: DocumentSet): string {
@@ -180,7 +193,14 @@ export function decodeDocumentSet(data: string): DocumentSet {
       case "host": o["host"] = readOrderedObject(raw, (r0) => JSON.parse(r0)); break;
     }
   });
+  checkKeysDocumentSet(o);
   return o as DocumentSet;
+}
+
+function checkKeysDocumentSet(o: any): void {
+  requireKeys(o, ["own"]);
+  if (o["own"] instanceof Map) for (const e0 of o["own"].values()) { if (e0 != null) checkKeysUnit(e0); }
+  if (o["host"] instanceof Map) for (const e0 of o["host"].values()) { if (e0 != null) checkKeysUnit(e0); }
 }
 
 export function encodeUnit(v: Unit): string {
@@ -193,7 +213,13 @@ export function encodeUnit(v: Unit): string {
 }
 
 export function decodeUnit(data: string): Unit {
-  return JSON.parse(data) as Unit;
+  const o: any = JSON.parse(data);
+  checkKeysUnit(o);
+  return o as Unit;
+}
+
+function checkKeysUnit(o: any): void {
+  requireKeys(o, ["token"]);
 }
 
 export function encodeJSONPatchOp(v: JSONPatchOp): string {
@@ -208,7 +234,13 @@ export function encodeJSONPatchOp(v: JSONPatchOp): string {
 }
 
 export function decodeJSONPatchOp(data: string): JSONPatchOp {
-  return JSON.parse(data) as JSONPatchOp;
+  const o: any = JSON.parse(data);
+  checkKeysJSONPatchOp(o);
+  return o as JSONPatchOp;
+}
+
+function checkKeysJSONPatchOp(o: any): void {
+  requireKeys(o, ["scope", "key", "op", "path"]);
 }
 
 export function encodeSideEffect(v: SideEffect): string {
@@ -221,7 +253,14 @@ export function encodeSideEffect(v: SideEffect): string {
 }
 
 export function decodeSideEffect(data: string): SideEffect {
-  return JSON.parse(data) as SideEffect;
+  const o: any = JSON.parse(data);
+  checkKeysSideEffect(o);
+  return o as SideEffect;
+}
+
+function checkKeysSideEffect(o: any): void {
+  requireKeys(o, ["kind"]);
+  if (o["file"] != null) checkKeysSideEffectFile(o["file"]);
 }
 
 export function encodeSideEffectFile(v: SideEffectFile): string {
@@ -232,7 +271,13 @@ export function encodeSideEffectFile(v: SideEffectFile): string {
 }
 
 export function decodeSideEffectFile(data: string): SideEffectFile {
-  return JSON.parse(data) as SideEffectFile;
+  const o: any = JSON.parse(data);
+  checkKeysSideEffectFile(o);
+  return o as SideEffectFile;
+}
+
+function checkKeysSideEffectFile(o: any): void {
+  requireKeys(o, ["path", "content"]);
 }
 
 export function encodePrecedingStep(v: PrecedingStep): string {
@@ -244,7 +289,14 @@ export function encodePrecedingStep(v: PrecedingStep): string {
 }
 
 export function decodePrecedingStep(data: string): PrecedingStep {
-  return JSON.parse(data) as PrecedingStep;
+  const o: any = JSON.parse(data);
+  checkKeysPrecedingStep(o);
+  return o as PrecedingStep;
+}
+
+function checkKeysPrecedingStep(o: any): void {
+  requireKeys(o, ["index", "plugin_uri"]);
+  if (Array.isArray(o["side_effects"])) for (const e0 of o["side_effects"]) { if (e0 != null) checkKeysSideEffect(e0); }
 }
 
 export function encodeCBORFRPStepInput(v: FRPStepInput): Uint8Array {
@@ -307,6 +359,7 @@ export function decodeCBORFRPStepInputFrom(dec: CborDec): FRPStepInput {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["documents", "context", "step_index"]);
   return o as FRPStepInput;
 }
 
@@ -444,6 +497,7 @@ export function decodeCBORDocumentSetFrom(dec: CborDec): DocumentSet {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["own"]);
   return o as DocumentSet;
 }
 
@@ -493,6 +547,7 @@ export function decodeCBORUnitFrom(dec: CborDec): Unit {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["token"]);
   return o as Unit;
 }
 
@@ -545,6 +600,7 @@ export function decodeCBORJSONPatchOpFrom(dec: CborDec): JSONPatchOp {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["scope", "key", "op", "path"]);
   return o as JSONPatchOp;
 }
 
@@ -594,6 +650,7 @@ export function decodeCBORSideEffectFrom(dec: CborDec): SideEffect {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["kind"]);
   return o as SideEffect;
 }
 
@@ -628,6 +685,7 @@ export function decodeCBORSideEffectFileFrom(dec: CborDec): SideEffectFile {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["path", "content"]);
   return o as SideEffectFile;
 }
 
@@ -674,6 +732,7 @@ export function decodeCBORPrecedingStepFrom(dec: CborDec): PrecedingStep {
       default: dec.skip();
     }
   }
+  requireKeys(o, ["index", "plugin_uri"]);
   return o as PrecedingStep;
 }
 
