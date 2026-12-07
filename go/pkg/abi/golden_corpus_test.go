@@ -55,10 +55,10 @@ var goldenPairSuffixes = []string{".golden.json", ".cbor.hex"}
 // pairs. They are named so that a fixture arriving in the corpus and wired nowhere
 // cannot pass as one of these.
 //
-// float_vectors.json is read by a dedicated test in every harness here.
-// pointer_escape.json is the exception: no harness in this repository reads it; the
+// float_vectors.json is read by the Rust and TypeScript harnesses; the Go harness has no
+// reader for it. pointer_escape.json is read by no harness in this repository: the
 // pointer-escape tests of aggrega-cli, aggrega-pdk, aggrega-schemas and
-// aggrega-plugins do, and it is named here so the census accepts it.
+// aggrega-plugins read it. Both are named here so the census accepts them.
 var standaloneFixtures = []string{"float_vectors.json", "pointer_escape.json"}
 
 // parityCallSite matches an invocation of the shared parity helper and captures
