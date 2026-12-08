@@ -367,7 +367,7 @@ export interface BuildPreviewParams {
   workDoneToken?: ProgressToken;
   // The Release to compile, as a path relative to the workspace root.
   release?: string;
-  // The directory the output directory is created inside, as a path relative to the workspace root, read exactly as `aggrega/build` reads it: the answer's `outputDirectory` is the output directory beneath it, so this names the output directory's parent and never the output directory itself. Absent, or empty, names the output directory beneath the workspace root. An absolute path, or one that climbs out of the workspace, is refused as `aggrega/build` refuses it.
+  // The directory the answer's `outputDirectory` is created inside, as a path relative to the workspace root, read exactly as `aggrega/build` reads it: `outputDirectory` is the directory beneath it, so this names that directory's parent and never `outputDirectory` itself. Absent, or empty, writes `outputDirectory` beneath the workspace root. An absolute path, or one that climbs out of the workspace, is refused as `aggrega/build` refuses it.
   outputParent?: string;
   // Accepted on the wire and refused by the method: this request writes nothing, so it cannot fill a lockfile and remain what it says it is.
   autoPull?: boolean;
