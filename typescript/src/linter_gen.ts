@@ -37,8 +37,6 @@ export interface LinterInput {
   previous?: unknown;
   // Parsed structure of the Component a linted Recipe names in spec.implements, resolved by the host. It is a related entity of a DIFFERENT kind from the one being linted, which is what distinguishes it from previous: previous carries another version of the same entity, while this carries the Component whose declared output contract the Recipe realizes. The host resolves it through the same catalog lookup a build uses, keyed on the Component's name, so all three pin forms spec.implements accepts (unversioned, exact, major-compatible range) reach the same entry. Omitted when the linted entity is not a Recipe, when it names no Component, or when no Component of that name is reachable in the workspace's catalog directories. An absent value means the comparison is unavailable, not that the contract is empty: a rule that reads this field emits no finding when it is absent.
   implemented_component?: unknown;
-  // Parsed structure of the Feature a linted FeatureRecipe names in spec.implements, as JSON. It is a related entity of a DIFFERENT kind from the one being linted, as implemented_component is for a Recipe: this carries the Feature whose declared contract the FeatureRecipe realizes. Present only when the host supplies it; omitted otherwise. An absent value means the comparison is unavailable, not that the contract is empty: a rule that reads this field emits no finding when it is absent.
-  implemented_feature?: unknown;
   // Parsed structure of the Release a release-scoped lint names, with its extends chain folded in, so a child Release carries what it inherits from its base. The host converts it from YAML to JSON as it does proposed. Its spec.parameters block holds the values that fulfil the Aggregate's parameters, so it is removed whole before the Release is handed over: a parameter's value can be the credential itself, no rule reads the block, and so no parameter value reaches a linter plugin through this field. Present only on the input of a rule that reads a whole Release, where proposed is the Aggregate this Release deploys, with its parameter values removed as proposed describes; omitted on every other input.
   release?: unknown;
   // The Component each component instance of the Aggregate is an instance of, keyed by the instance name the Aggregate gives it, which is the same key the Aggregate's and the Release's own components maps use. Each value is the Component the instance's type resolves to, with any extends chain folded in, converted to JSON as implemented_component is. An instance whose Component is not reachable in the workspace's catalog directories is absent, and a rule reads that absence as unavailable rather than as a Component declaring nothing. Present only beside release, on the input of a rule that reads a whole Release; omitted on every other input.
@@ -84,7 +82,6 @@ export function encodeLinterInput(v: LinterInput): string {
   parts.push(`${jstr("proposed")}:${encodeOpaque(v.proposed)}`);
   if (v.previous !== undefined && v.previous !== null) parts.push(`${jstr("previous")}:${encodeOpaque(v.previous)}`);
   if (v.implemented_component !== undefined && v.implemented_component !== null) parts.push(`${jstr("implemented_component")}:${encodeOpaque(v.implemented_component)}`);
-  if (v.implemented_feature !== undefined && v.implemented_feature !== null) parts.push(`${jstr("implemented_feature")}:${encodeOpaque(v.implemented_feature)}`);
   if (v.release !== undefined && v.release !== null) parts.push(`${jstr("release")}:${encodeOpaque(v.release)}`);
   if (v.components !== undefined && v.components.size > 0) parts.push(`${jstr("components")}:${writeOrderedObject(v.components!, (v0) => encodeOpaque(v0))}`);
   if (v.source_path !== undefined && v.source_path !== "") parts.push(`${jstr("source_path")}:${jstr(v.source_path)}`);
@@ -101,7 +98,6 @@ export function decodeLinterInput(data: string): LinterInput {
       case "proposed": o["proposed"] = JSON.parse(raw); break;
       case "previous": o["previous"] = JSON.parse(raw); break;
       case "implemented_component": o["implemented_component"] = JSON.parse(raw); break;
-      case "implemented_feature": o["implemented_feature"] = JSON.parse(raw); break;
       case "release": o["release"] = JSON.parse(raw); break;
       case "components": o["components"] = readOrderedObject(raw, (r0) => JSON.parse(r0)); break;
       case "source_path": o["source_path"] = JSON.parse(raw); break;
@@ -169,7 +165,6 @@ export function appendCBORLinterInput(out: number[], v: LinterInput): void {
   if (v.previous !== undefined && v.previous !== null) n++;
   if (v.components !== undefined && v.components.size > 0) n++;
   if (v.source_path !== undefined && v.source_path !== "") n++;
-  if (v.implemented_feature !== undefined && v.implemented_feature !== null) n++;
   if (v.implemented_component !== undefined && v.implemented_component !== null) n++;
   writeHead(out, 5, n);
   if (v.release !== undefined && v.release !== null) {
@@ -206,10 +201,6 @@ export function appendCBORLinterInput(out: number[], v: LinterInput): void {
     writeText(out, "source_path");
     writeText(out, v.source_path);
   }
-  if (v.implemented_feature !== undefined && v.implemented_feature !== null) {
-    writeText(out, "implemented_feature");
-    writeBytes(out, utf8Encode(JSON.stringify(v.implemented_feature)));
-  }
   if (v.implemented_component !== undefined && v.implemented_component !== null) {
     writeText(out, "implemented_component");
     writeBytes(out, utf8Encode(JSON.stringify(v.implemented_component)));
@@ -232,7 +223,6 @@ export function decodeCBORLinterInputFrom(dec: CborDec): LinterInput {
       case "proposed": o["proposed"] = JSON.parse(utf8Decode(dec.readBytes())); break;
       case "previous": o["previous"] = JSON.parse(utf8Decode(dec.readBytes())); break;
       case "implemented_component": o["implemented_component"] = JSON.parse(utf8Decode(dec.readBytes())); break;
-      case "implemented_feature": o["implemented_feature"] = JSON.parse(utf8Decode(dec.readBytes())); break;
       case "release": o["release"] = JSON.parse(utf8Decode(dec.readBytes())); break;
       case "components": o["components"] = (() => { const m = new Map<string, any>(); const mn = dec.readArrayHeader(); for (let j = 0; j < mn; j++) { const mk = dec.readEntryKey(); if (m.has(mk)) throw duplicateKeyError(mk); m.set(mk, JSON.parse(utf8Decode(dec.readBytes()))); } return m; })(); break;
       case "source_path": o["source_path"] = dec.readText(); break;

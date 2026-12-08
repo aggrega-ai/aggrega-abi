@@ -30,9 +30,6 @@ pub struct LinterInput {
     /// Parsed structure of the Component a linted Recipe names in spec.implements, resolved by the host. It is a related entity of a DIFFERENT kind from the one being linted, which is what distinguishes it from previous: previous carries another version of the same entity, while this carries the Component whose declared output contract the Recipe realizes. The host resolves it through the same catalog lookup a build uses, keyed on the Component's name, so all three pin forms spec.implements accepts (unversioned, exact, major-compatible range) reach the same entry. Omitted when the linted entity is not a Recipe, when it names no Component, or when no Component of that name is reachable in the workspace's catalog directories. An absent value means the comparison is unavailable, not that the contract is empty: a rule that reads this field emits no finding when it is absent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub implemented_component: Option<Box<RawValue>>,
-    /// Parsed structure of the Feature a linted FeatureRecipe names in spec.implements, as JSON. It is a related entity of a DIFFERENT kind from the one being linted, as implemented_component is for a Recipe: this carries the Feature whose declared contract the FeatureRecipe realizes. Present only when the host supplies it; omitted otherwise. An absent value means the comparison is unavailable, not that the contract is empty: a rule that reads this field emits no finding when it is absent.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub implemented_feature: Option<Box<RawValue>>,
     /// Parsed structure of the Release a release-scoped lint names, with its extends chain folded in, so a child Release carries what it inherits from its base. The host converts it from YAML to JSON as it does proposed. Its spec.parameters block holds the values that fulfil the Aggregate's parameters, so it is removed whole before the Release is handed over: a parameter's value can be the credential itself, no rule reads the block, and so no parameter value reaches a linter plugin through this field. Present only on the input of a rule that reads a whole Release, where proposed is the Aggregate this Release deploys, with its parameter values removed as proposed describes; omitted on every other input.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub release: Option<Box<RawValue>>,
@@ -102,7 +99,6 @@ impl LinterInput {
         if self.previous.is_some() { n += 1; }
         if !self.components.is_empty() { n += 1; }
         if !self.source_path.is_empty() { n += 1; }
-        if self.implemented_feature.is_some() { n += 1; }
         if self.implemented_component.is_some() { n += 1; }
         crate::cbor_gen::write_head(out, 5, n);
         if let Some(ref x) = self.release {
@@ -137,10 +133,6 @@ impl LinterInput {
             crate::cbor_gen::write_text(out, "source_path");
             crate::cbor_gen::write_text(out, &self.source_path);
         }
-        if let Some(ref x) = self.implemented_feature {
-            crate::cbor_gen::write_text(out, "implemented_feature");
-            crate::cbor_gen::write_bytes(out, x.get().as_bytes());
-        }
         if let Some(ref x) = self.implemented_component {
             crate::cbor_gen::write_text(out, "implemented_component");
             crate::cbor_gen::write_bytes(out, x.get().as_bytes());
@@ -161,7 +153,6 @@ impl LinterInput {
         let mut f_proposed: Option<Box<RawValue>> = None;
         let mut f_previous: Option<Box<RawValue>> = None;
         let mut f_implemented_component: Option<Box<RawValue>> = None;
-        let mut f_implemented_feature: Option<Box<RawValue>> = None;
         let mut f_release: Option<Box<RawValue>> = None;
         let mut f_components: OrderedMap<Box<RawValue>> = OrderedMap::new();
         let mut f_source_path: String = String::new();
@@ -175,7 +166,6 @@ impl LinterInput {
                 "proposed" => f_proposed = Some(crate::cbor_gen::raw_from_bytes(dec.read_bytes()?)?),
                 "previous" => f_previous = Some(crate::cbor_gen::raw_from_bytes(dec.read_bytes()?)?),
                 "implemented_component" => f_implemented_component = Some(crate::cbor_gen::raw_from_bytes(dec.read_bytes()?)?),
-                "implemented_feature" => f_implemented_feature = Some(crate::cbor_gen::raw_from_bytes(dec.read_bytes()?)?),
                 "release" => f_release = Some(crate::cbor_gen::raw_from_bytes(dec.read_bytes()?)?),
                 "components" => f_components = { let mn = dec.read_array_header()?; let mut m: OrderedMap<Box<RawValue>> = OrderedMap::new(); for _ in 0..mn { let mk = dec.read_entry_key()?; let mv = crate::cbor_gen::raw_from_bytes(dec.read_bytes()?)?; m.insert_new(mk, mv).map_err(|k| crate::cbor_gen::CborError(format!("cbor: {}", crate::orderedmap_gen::duplicate_key(&k))))?; } m },
                 "source_path" => f_source_path = dec.read_text()?,
@@ -189,7 +179,6 @@ impl LinterInput {
             proposed: f_proposed.ok_or_else(|| crate::cbor_gen::CborError("cbor: missing required field proposed".to_string()))?,
             previous: f_previous,
             implemented_component: f_implemented_component,
-            implemented_feature: f_implemented_feature,
             release: f_release,
             components: f_components,
             source_path: f_source_path,
