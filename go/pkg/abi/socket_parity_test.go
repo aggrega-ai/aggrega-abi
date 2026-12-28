@@ -499,6 +499,14 @@ func TestSocketParity_IREdgeSensitivePayloadLeaves(t *testing.T) {
 	roundTripBothGolden[abi.IREdge](t, "IREdgeSensitivePayloadLeaves")
 }
 
+// TestSocketParity_IREdgeExportedComponent pins a connection to a component its
+// target exports. The name is omitted when empty, so this is the vector where
+// dropping it moves the bytes.
+func TestSocketParity_IREdgeExportedComponent(t *testing.T) {
+	t.Parallel()
+	roundTripBothGolden[abi.IREdge](t, "IREdgeExportedComponent")
+}
+
 func TestSocketParity_AssembleBoundaryInput(t *testing.T) {
 	t.Parallel()
 	roundTripBothGolden[abi.AssembleBoundaryInput](t, "AssembleBoundaryInput")

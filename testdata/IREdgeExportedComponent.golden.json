@@ -1,0 +1,1 @@
+{"source":"web","target":"db","socket":"databases","alias":"reads","exported_component":"replicas","socket_declaration":"declared"}

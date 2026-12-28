@@ -276,6 +276,9 @@ cbor_case!(ir_boundary_feature_sensitive_payload_leaves, aggrega_abi::IRBoundary
 // or drops it; this one carries a coordinate from each pillar, values first.
 // IREdge is cbor_case because no other vector carries that shape on its own.
 cbor_case!(ir_edge_sensitive_payload_leaves, aggrega_abi::IREdge, "IREdgeSensitivePayloadLeaves");
+// A connection to a component its target exports: the name is elided when empty, so
+// dropping it moves the bytes. A second IREdge vector, so cbor_vector.
+cbor_vector!(ir_edge_exported_component, aggrega_abi::IREdge, "IREdgeExportedComponent");
 cbor_case!(assemble_boundary_input, aggrega_abi::AssembleBoundaryInput, "AssembleBoundaryInput");
 cbor_case!(assemble_boundary_output, aggrega_abi::AssembleBoundaryOutput, "AssembleBoundaryOutput");
 cbor_case!(link_publish_input, aggrega_abi::LinkPublishInput, "LinkPublishInput");

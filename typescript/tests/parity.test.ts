@@ -167,6 +167,9 @@ const vectors: Array<[string, string]> = [
   // field is omitted when empty, so this is the vector where dropping it moves the
   // bytes.
   ["IREdgeSensitivePayloadLeaves", "IREdge"],
+  // A connection to a component its target exports: the name is omitted when
+  // empty, so this is the vector where dropping it moves the bytes.
+  ["IREdgeExportedComponent", "IREdge"],
   ["AssembleBoundaryInput", "AssembleBoundaryInput"],
   ["AssembleBoundaryOutput", "AssembleBoundaryOutput"],
   ["LinkPublishInput", "LinkPublishInput"],
