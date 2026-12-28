@@ -213,6 +213,10 @@ cbor_vector!(render_node_output_render_facts, aggrega_abi::RenderNodeOutput, "Re
 // whether the codec handles them or drops them.
 cbor_vector!(render_node_input_omits, aggrega_abi::RenderNodeInput, "RenderNodeInputOmits");
 cbor_vector!(render_node_output_omitted, aggrega_abi::RenderNodeOutput, "RenderNodeOutputOmitted");
+// A render input carrying component selections, one marked sensitive, and an output whose facts name a
+// component or none and whose report has every list filled.
+cbor_vector!(render_node_input_components, aggrega_abi::RenderNodeInput, "RenderNodeInputComponents");
+cbor_vector!(render_node_output_components, aggrega_abi::RenderNodeOutput, "RenderNodeOutputComponents");
 // A third vector for RenderNodeInput: its first omit entry carries the sensitivity
 // mark and its second does not. The mark is elided when false, so every other
 // vector carrying omit entries has the same bytes whether the codec handles it or
@@ -424,6 +428,25 @@ fn empty_required_lists_are_written_as_empty_lists() {
     assert!(back.targets.is_empty() && back.binding_keys.is_empty(), "{name} decoded non-empty lists: {back:?}");
 }
 
+/// A component report holding nothing writes all three lists, each empty and never
+/// null or left out.
+#[test]
+fn empty_component_report_writes_empty_lists() {
+    let empty = aggrega_abi::ComponentReport::default();
+    assert_eq!(
+        serde_json::to_string(&empty).expect("serialize"),
+        r#"{"matched":[],"unassigned":[],"shared":[]}"#
+    );
+    // A map of three pairs, keys in canonical order, each value an empty array (0x80).
+    let want = format!(
+        "a366{}8067{}806a{}80",
+        hex_encode(b"shared"),
+        hex_encode(b"matched"),
+        hex_encode(b"unassigned")
+    );
+    assert_eq!(hex_encode(&empty.encode_cbor().expect("encode_cbor")), want);
+}
+
 // The map-order probe vectors carry one golden pair per map-owning payload, with
 // every map that payload declares populated by a probe key set. Map-key ordering
 // is a determinism contract — identical input must produce byte-identical output —
@@ -630,6 +653,9 @@ fn plugin_descriptor_variants() {
         "PluginDescriptorCLI",
         "PluginDescriptorProvider",
         "PluginDescriptorProviderOmits",
+        // A provider contract claiming to sort its render into components: omitted
+        // when false, so dropping the claim moves the bytes.
+        "PluginDescriptorProviderComponents",
         // A provider contract claiming to accept the files a Recipe contributes to
         // its boundary's shared output: omitted when false, so this is the
         // descriptor vector where dropping the claim moves the bytes.

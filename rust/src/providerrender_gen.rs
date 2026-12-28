@@ -16,7 +16,7 @@ fn is_default<T: Default + PartialEq>(v: &T) -> bool {
     *v == T::default()
 }
 
-/// The payload a Provider guest receives on its render_node export: the per-node IR projection the guest renders, the render-time context, the pre-evaluated inputs the node's bound Recipe declares — an acquired-source listing, a workload, an artifact set — each present only when that Recipe declares it, and the entries naming rendered units the guest leaves out of a source render.
+/// The payload a Provider guest receives on its render_node export: the per-node IR projection the guest renders, the render-time context, the pre-evaluated inputs the node's bound Recipe declares — an acquired-source listing, a workload, an artifact set — each present only when that Recipe declares it, the entries naming rendered units the guest leaves out of a source render, and the component selections the guest sorts its render by.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RenderNodeInput {
     pub node: IRNodeProjection,
@@ -34,6 +34,9 @@ pub struct RenderNodeInput {
     /// The entries naming rendered units the guest leaves out of this node's output, in the order the author declared them. Each entry arrives resolved, its fields plain strings, and an entry that does not apply to this build is not carried. What an entry's kind, name, namespace and subchart select is this provider's own documented contract, not this socket's: the guest matches every entry against what it rendered in its own format's terms, leaves each unit an entry matches out of everything it returns — its files, the names it declares in derived_keys and the facts it reports in render_facts — and reports in the output's omitted how many units each entry matched. The entries accompany a source listing and no other input: a render of a synthesized workload or of an artifact set never carries them. Absent when there are no entries, and a guest handed none renders exactly as it would if the field did not exist.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub omits: Vec<OmitEntry>,
+    /// The components the node's Recipe declares, each with the selector saying which rendered workloads it is, in the order the author declared them; one left out of this build is not carried. The guest matches every selector against what it rendered, labels the facts it reports about each component with that component's name, and reports in the output's component_report what each selector matched and what it could not place. Unlike omit entries, which accompany only a source listing, the selections accompany every render of the component itself: of a source, of a synthesized workload and of an artifact set. Absent when the Recipe declares no components, and a guest handed none renders exactly as it would if the field did not exist.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub components: Vec<ComponentSelection>,
 }
 
 /// The per-node IR data a Provider guest renders — a bounded projection of the full IR node carrying the per-node identity and the provenance the guest stamps onto every emitted manifest: its id, type, resolved recipe, values, whether a values mapping produced those values, feature attachments, the sensitivity marking over its rendered keys and over the values as a whole, outbound uses edges, boundary path, sync wave, Recipe identity, component-id override, derived-name basis, and build provenance. The identity and the derived-name basis are two carries because they answer two questions — what a resource belongs to, and what an author's own source renders against — and a Feature attachment delivering source its author wrote is where the two answers differ. Source-file content is not carried here; it travels separately in the source projection. Every key set here has a fixed order — features and uses in author order, values and the sensitivity marking in sorted key order — so the wire payload is byte-identical across runs of identical input.
@@ -109,7 +112,7 @@ pub struct NodeProvenance {
     pub provider_version: String,
 }
 
-/// The payload a Provider guest returns from its render_node export: the serialized bytes of each output file the guest emitted, the names it derived into each of its own key spaces, the facts it reports about what it emitted, how many rendered units each omit entry it was handed matched, and any diagnostics the guest raised while rendering. The guest returns each file's serialized bytes; the host writes them verbatim and runs no serializer. Determinism is the guest's responsibility: identical input must produce identical bytes.
+/// The payload a Provider guest returns from its render_node export: the serialized bytes of each output file the guest emitted, the names it derived into each of its own key spaces, the facts it reports about what it emitted, how many rendered units each omit entry it was handed matched, how the render sorted into the components it was handed, and any diagnostics the guest raised while rendering. The guest returns each file's serialized bytes; the host writes them verbatim and runs no serializer. Determinism is the guest's responsibility: identical input must produce identical bytes.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct RenderNodeOutput {
     /// The output files the guest emitted, in emission order. Each names its on-disk path and carries the serialized bytes the host writes verbatim.
@@ -117,12 +120,15 @@ pub struct RenderNodeOutput {
     /// The names the guest derived while rendering this node, keyed by the key space it derived them into, each space carrying its names in derivation order. A guest that derives the name its output addresses a resource by has put that name inside the file bytes the host writes verbatim, where the host cannot see it; declaring it here is how the guest asks the host to confirm no two derivations landed on one name. The host compares declared names for equality within one declared space and does nothing else — it does not parse a name, does not learn what a space or a name means, and never derives one itself. Two contributors to the same assembled output that declare the same name in the same space halt the build, and the halt names the space, the name, and both contributors. Both the space names and the names within them are the guest's own vocabulary: a guest wanting uniqueness across a narrower or wider scope than one assembled output expresses that scope in the space name it declares. Preserves declaration order so the payload is byte-identical across runs of identical input. Absent when the guest derives no names it wants checked, which leaves the check inert for that guest.
     #[serde(default, skip_serializing_if = "OrderedMap::is_empty")]
     pub derived_keys: OrderedMap<Vec<String>>,
-    /// Facts the guest reports about what it emitted for this node, in the order the guest lists them. Each fact pairs a name with a value, and both are the guest's own vocabulary: which facts a provider reports, what each name means and what its entries hold are part of that provider's documented contract, not of this socket's. Every fact's value is a list, even when it holds one entry: the host refuses a fact whose value is anything else, naming the provider and the fact, and halts the build. That is the one thing the host learns about a value. It keys facts by name and hands each list to the templates that read it, joining the lists of one name reported by more than one render of the same node in the order those renders ran, and it never learns what a name or an entry means or derives a fact itself — so a provider can report something only its own format knowledge can see, such as a property of the documents it wrote, without the host learning that format. Reporting facts never changes what is written: the files the host writes are the files the guest returned, whether or not facts accompany them. The guest lists its facts in a fixed order so the payload is byte-identical across runs of identical input. Absent when the guest reports nothing, which is a complete answer rather than a missing one.
+    /// Facts the guest reports about what it emitted for this node, in the order the guest lists them. Each fact pairs a name with a value, and both are the guest's own vocabulary: which facts a provider reports, what each name means and what its entries hold are part of that provider's documented contract, not of this socket's. Every fact's value is a list, even when it holds one entry: the host refuses a fact whose value is anything else, naming the provider and the fact, and halts the build. That is the one thing the host learns about a value. It keys facts by name and hands each list to the templates that read it, joining the lists of one name reported by more than one render of the same node in the order those renders ran, and it never learns what a name or an entry means or derives a fact itself — so a provider can report something only its own format knowledge can see, such as a property of the documents it wrote, without the host learning that format. Reporting facts never changes what is written: the files the host writes are the files the guest returned, whether or not facts accompany them. The guest lists its facts in a fixed order so the payload is byte-identical across runs of identical input. Absent when the guest reports nothing, which is a complete answer rather than a missing one. A guest handed component selections returns its facts about the whole node as if it had been handed none, and beside them the facts of each component, each naming its component.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub render_facts: Vec<RenderFact>,
     /// How many rendered units each entry of the input's omits matched: one count per entry the guest was handed, in the same order, each the number of units that entry matched whether or not another entry also matched them. A count of zero is a complete answer — the entry matched nothing the guest rendered. The counts are all the socket carries back about what was left out: the units themselves are simply absent from what the guest returned. Absent when the guest was handed no entries.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub omitted: Vec<i64>,
+    /// How what the guest rendered sorted into the components the input carried. Absent when the guest was handed none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub component_report: Option<Box<ComponentReport>>,
     /// Diagnostics the guest raised while rendering. Each element is the shared Wasm-plugin diagnostic shape.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub diagnostics: Vec<Diagnostic>,
@@ -171,6 +177,9 @@ pub struct RenderedFile {
 pub struct RenderFact {
     /// The fact's name, from the provider's own documented vocabulary.
     pub name: String,
+    /// The component of the Recipe the fact is about, exported or not, by the name the input's components gave it. Absent on a fact about the whole node. The host keeps the facts of each component apart from those of the whole node.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub component: String,
     /// The fact's value: a JSON array — always a list, even with one entry or none — whose entries are any JSON values in the shape the provider documents for that name. A list is what lets one name be reported by more than one render of a node: the host joins the lists into one. It is carried as the JSON document the guest wrote, byte for byte, so the order of the list's entries and of each object's keys is the guest's own.
     pub value: Box<RawValue>,
 }
@@ -191,6 +200,29 @@ pub struct OmitEntry {
     /// True when the template that produced any of the entry's kind, name, namespace or subchart reads a value an author declared sensitive, or a value traced to one. It is read from each field's template against the declarations — a reference reaching a declared value, the template handing on the whole of its data, or a template that does not parse all count — and never from the resolved strings. The mark covers the whole entry rather than naming the field, so a guest treats a marked entry as it treats every other marked value on its input: it still matches and counts the entry by its fields, which is what the entry is for, and keeps every field of it out of any text a person reads — a refusal, a warning or a log line. Absent when no field's template reads such a value; absence never states that no field is sensitive.
     #[serde(default, skip_serializing_if = "is_default")]
     pub sensitive: bool,
+}
+
+/// One component a Recipe declares, as a Provider guest is handed it: its name and the selector, already resolved to a plain string, saying which rendered workloads it is.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ComponentSelection {
+    /// The component's name, which the guest writes on each fact it reports about the component.
+    pub name: String,
+    /// Kubernetes-style label selector the guest matches against the labels of the workloads it rendered, in the terms of its own format.
+    pub selector: String,
+    /// True when the template that produced the selector reads a value an author declared sensitive, or a value traced to one. It is read from the selector's template against the declarations — a reference reaching a declared value, the template handing on the whole of its data, or a template that does not parse all count — and never from the resolved string. A guest treats a marked selection as it treats every other marked value on its input: it still matches and counts by the selector, which is what the selector is for, and keeps the selector, and any label value of a workload that it matches on, out of any text a person reads — a refusal, a warning, a log line or a sentence of its component_report. Absent when the template reads no such value; absence never states that the selector is not sensitive.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub sensitive: bool,
+}
+
+/// What a Provider guest reports about sorting one render into the components it was handed. All three lists are always present: unlike omitted, which is absent when the guest was handed no entries, the report exists only when components were handed, and a list with nothing to report is written as an empty list, never null and never left out.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ComponentReport {
+    /// How many rendered workloads each entry of the input's components matched: one count per entry, in the same order. A count of zero is a complete answer for one render.
+    pub matched: Vec<i64>,
+    /// The rendered workloads no selector matched, one sentence-ready string each, worded by the guest in its own format's terms. Empty when every workload was matched.
+    pub unassigned: Vec<String>,
+    /// The rendered workloads more than one selector matched, one sentence-ready string each, worded by the guest in its own format's terms. Empty when no workload was matched twice.
+    pub shared: Vec<String>,
 }
 
 /// One file of a pre-packaged source projection: its path relative to the source root and its raw bytes, exactly as the host read them from the local source at compile time.
@@ -666,6 +698,7 @@ impl RenderNodeInput {
     pub(crate) fn append_cbor(&self, out: &mut Vec<u8>) -> Result<(), crate::cbor_gen::CborError> {
         let mut n: u64 = 2;
         if !self.omits.is_empty() { n += 1; }
+        if !self.components.is_empty() { n += 1; }
         if self.source_listing.is_some() { n += 1; }
         if self.workload_projection.is_some() { n += 1; }
         if self.artifacts_projection.is_some() { n += 1; }
@@ -684,6 +717,16 @@ impl RenderNodeInput {
         }
         crate::cbor_gen::write_text(out, "context");
         crate::cbor_gen::write_bytes(out, self.context.get().as_bytes());
+        if !self.components.is_empty() {
+            crate::cbor_gen::write_text(out, "components");
+            {
+                let c = &self.components;
+                crate::cbor_gen::write_head(out, 4, c.len() as u64);
+                for ev in c {
+                    ev.append_cbor(out)?;
+                }
+            }
+        }
         if let Some(ref x) = self.source_listing {
             crate::cbor_gen::write_text(out, "source_listing");
             x.append_cbor(out)?;
@@ -713,6 +756,7 @@ impl RenderNodeInput {
         let mut f_workload_projection: Option<Box<WorkloadProjection>> = None;
         let mut f_artifacts_projection: Option<Box<ArtifactsProjection>> = None;
         let mut f_omits: Vec<OmitEntry> = Vec::new();
+        let mut f_components: Vec<ComponentSelection> = Vec::new();
         let n = dec.read_map_header()?;
         for _ in 0..n {
             let k = dec.read_text()?;
@@ -723,6 +767,7 @@ impl RenderNodeInput {
                 "workload_projection" => f_workload_projection = Some(Box::new(WorkloadProjection::decode_cbor_from(dec)?)),
                 "artifacts_projection" => f_artifacts_projection = Some(Box::new(ArtifactsProjection::decode_cbor_from(dec)?)),
                 "omits" => f_omits = { let sn = dec.read_array_header()?; let mut sv: Vec<OmitEntry> = Vec::with_capacity(sn); for _ in 0..sn { sv.push(OmitEntry::decode_cbor_from(dec)?); } sv },
+                "components" => f_components = { let sn = dec.read_array_header()?; let mut sv: Vec<ComponentSelection> = Vec::with_capacity(sn); for _ in 0..sn { sv.push(ComponentSelection::decode_cbor_from(dec)?); } sv },
                 _ => dec.skip()?,
             }
         }
@@ -733,6 +778,7 @@ impl RenderNodeInput {
             workload_projection: f_workload_projection,
             artifacts_projection: f_artifacts_projection,
             omits: f_omits,
+            components: f_components,
         })
     }
 }
@@ -1038,6 +1084,7 @@ impl RenderNodeOutput {
         if !self.derived_keys.is_empty() { n += 1; }
         if !self.render_facts.is_empty() { n += 1; }
         if !self.condition_code.is_empty() { n += 1; }
+        if self.component_report.is_some() { n += 1; }
         if !self.condition_short_code.is_empty() { n += 1; }
         crate::cbor_gen::write_head(out, 5, n);
         if !self.error.is_empty() {
@@ -1104,6 +1151,10 @@ impl RenderNodeOutput {
             crate::cbor_gen::write_text(out, "condition_code");
             crate::cbor_gen::write_text(out, &self.condition_code);
         }
+        if let Some(ref x) = self.component_report {
+            crate::cbor_gen::write_text(out, "component_report");
+            x.append_cbor(out)?;
+        }
         if !self.condition_short_code.is_empty() {
             crate::cbor_gen::write_text(out, "condition_short_code");
             crate::cbor_gen::write_text(out, &self.condition_short_code);
@@ -1123,6 +1174,7 @@ impl RenderNodeOutput {
         let mut f_derived_keys: OrderedMap<Vec<String>> = OrderedMap::new();
         let mut f_render_facts: Vec<RenderFact> = Vec::new();
         let mut f_omitted: Vec<i64> = Vec::new();
+        let mut f_component_report: Option<Box<ComponentReport>> = None;
         let mut f_diagnostics: Vec<Diagnostic> = Vec::new();
         let mut f_error: String = String::new();
         let mut f_condition_code: String = String::new();
@@ -1135,6 +1187,7 @@ impl RenderNodeOutput {
                 "derived_keys" => f_derived_keys = { let mn = dec.read_array_header()?; let mut m: OrderedMap<Vec<String>> = OrderedMap::new(); for _ in 0..mn { let mk = dec.read_entry_key()?; let mv = { let sn = dec.read_array_header()?; let mut sv: Vec<String> = Vec::with_capacity(sn); for _ in 0..sn { sv.push(dec.read_text()?); } sv }; m.insert_new(mk, mv).map_err(|k| crate::cbor_gen::CborError(format!("cbor: {}", crate::orderedmap_gen::duplicate_key(&k))))?; } m },
                 "render_facts" => f_render_facts = { let sn = dec.read_array_header()?; let mut sv: Vec<RenderFact> = Vec::with_capacity(sn); for _ in 0..sn { sv.push(RenderFact::decode_cbor_from(dec)?); } sv },
                 "omitted" => f_omitted = { let sn = dec.read_array_header()?; let mut sv: Vec<i64> = Vec::with_capacity(sn); for _ in 0..sn { sv.push(dec.read_int()?); } sv },
+                "component_report" => f_component_report = Some(Box::new(ComponentReport::decode_cbor_from(dec)?)),
                 "diagnostics" => f_diagnostics = { let sn = dec.read_array_header()?; let mut sv: Vec<Diagnostic> = Vec::with_capacity(sn); for _ in 0..sn { sv.push(Diagnostic::decode_cbor_from(dec)?); } sv },
                 "error" => f_error = dec.read_text()?,
                 "condition_code" => f_condition_code = dec.read_text()?,
@@ -1147,6 +1200,7 @@ impl RenderNodeOutput {
             derived_keys: f_derived_keys,
             render_facts: f_render_facts,
             omitted: f_omitted,
+            component_report: f_component_report,
             diagnostics: f_diagnostics,
             error: f_error,
             condition_code: f_condition_code,
@@ -1291,12 +1345,17 @@ impl RenderFact {
     }
 
     pub(crate) fn append_cbor(&self, out: &mut Vec<u8>) -> Result<(), crate::cbor_gen::CborError> {
-        let n: u64 = 2;
+        let mut n: u64 = 2;
+        if !self.component.is_empty() { n += 1; }
         crate::cbor_gen::write_head(out, 5, n);
         crate::cbor_gen::write_text(out, "name");
         crate::cbor_gen::write_text(out, &self.name);
         crate::cbor_gen::write_text(out, "value");
         crate::cbor_gen::write_bytes(out, self.value.get().as_bytes());
+        if !self.component.is_empty() {
+            crate::cbor_gen::write_text(out, "component");
+            crate::cbor_gen::write_text(out, &self.component);
+        }
         Ok(())
     }
 
@@ -1309,18 +1368,21 @@ impl RenderFact {
 
     pub(crate) fn decode_cbor_from(dec: &mut crate::cbor_gen::CborDec) -> Result<Self, crate::cbor_gen::CborError> {
         let mut f_name: Option<String> = None;
+        let mut f_component: String = String::new();
         let mut f_value: Option<Box<RawValue>> = None;
         let n = dec.read_map_header()?;
         for _ in 0..n {
             let k = dec.read_text()?;
             match k.as_str() {
                 "name" => f_name = Some(dec.read_text()?),
+                "component" => f_component = dec.read_text()?,
                 "value" => f_value = Some(crate::cbor_gen::raw_from_bytes(dec.read_bytes()?)?),
                 _ => dec.skip()?,
             }
         }
         Ok(Self {
             name: f_name.ok_or_else(|| crate::cbor_gen::CborError("cbor: missing required field name".to_string()))?,
+            component: f_component,
             value: f_value.ok_or_else(|| crate::cbor_gen::CborError("cbor: missing required field value".to_string()))?,
         })
     }
@@ -1391,6 +1453,127 @@ impl OmitEntry {
             namespace: f_namespace,
             subchart: f_subchart,
             sensitive: f_sensitive,
+        })
+    }
+}
+
+impl ComponentSelection {
+    /// Encodes this value as canonical CBOR (RFC 8949 §4.2.1; floats per
+    /// CBOR CDE §4.2), dispatch-free and without a runtime CBOR library.
+    pub fn encode_cbor(&self) -> Result<Vec<u8>, crate::cbor_gen::CborError> {
+        let mut out = Vec::new();
+        self.append_cbor(&mut out)?;
+        Ok(out)
+    }
+
+    pub(crate) fn append_cbor(&self, out: &mut Vec<u8>) -> Result<(), crate::cbor_gen::CborError> {
+        let mut n: u64 = 2;
+        if self.sensitive { n += 1; }
+        crate::cbor_gen::write_head(out, 5, n);
+        crate::cbor_gen::write_text(out, "name");
+        crate::cbor_gen::write_text(out, &self.name);
+        crate::cbor_gen::write_text(out, "selector");
+        crate::cbor_gen::write_text(out, &self.selector);
+        if self.sensitive {
+            crate::cbor_gen::write_text(out, "sensitive");
+            crate::cbor_gen::write_bool(out, self.sensitive);
+        }
+        Ok(())
+    }
+
+    /// Decodes a value from canonical CBOR, dispatch-free. Unknown keys are
+    /// skipped.
+    pub fn decode_cbor(data: &[u8]) -> Result<Self, crate::cbor_gen::CborError> {
+        let mut dec = crate::cbor_gen::CborDec::new(data);
+        Self::decode_cbor_from(&mut dec)
+    }
+
+    pub(crate) fn decode_cbor_from(dec: &mut crate::cbor_gen::CborDec) -> Result<Self, crate::cbor_gen::CborError> {
+        let mut f_name: Option<String> = None;
+        let mut f_selector: Option<String> = None;
+        let mut f_sensitive: bool = false;
+        let n = dec.read_map_header()?;
+        for _ in 0..n {
+            let k = dec.read_text()?;
+            match k.as_str() {
+                "name" => f_name = Some(dec.read_text()?),
+                "selector" => f_selector = Some(dec.read_text()?),
+                "sensitive" => f_sensitive = dec.read_bool()?,
+                _ => dec.skip()?,
+            }
+        }
+        Ok(Self {
+            name: f_name.ok_or_else(|| crate::cbor_gen::CborError("cbor: missing required field name".to_string()))?,
+            selector: f_selector.ok_or_else(|| crate::cbor_gen::CborError("cbor: missing required field selector".to_string()))?,
+            sensitive: f_sensitive,
+        })
+    }
+}
+
+impl ComponentReport {
+    /// Encodes this value as canonical CBOR (RFC 8949 §4.2.1; floats per
+    /// CBOR CDE §4.2), dispatch-free and without a runtime CBOR library.
+    pub fn encode_cbor(&self) -> Result<Vec<u8>, crate::cbor_gen::CborError> {
+        let mut out = Vec::new();
+        self.append_cbor(&mut out)?;
+        Ok(out)
+    }
+
+    pub(crate) fn append_cbor(&self, out: &mut Vec<u8>) -> Result<(), crate::cbor_gen::CborError> {
+        let n: u64 = 3;
+        crate::cbor_gen::write_head(out, 5, n);
+        crate::cbor_gen::write_text(out, "shared");
+        {
+            let c = &self.shared;
+            crate::cbor_gen::write_head(out, 4, c.len() as u64);
+            for ev in c {
+                crate::cbor_gen::write_text(out, ev);
+            }
+        }
+        crate::cbor_gen::write_text(out, "matched");
+        {
+            let c = &self.matched;
+            crate::cbor_gen::write_head(out, 4, c.len() as u64);
+            for ev in c {
+                crate::cbor_gen::write_int(out, *ev);
+            }
+        }
+        crate::cbor_gen::write_text(out, "unassigned");
+        {
+            let c = &self.unassigned;
+            crate::cbor_gen::write_head(out, 4, c.len() as u64);
+            for ev in c {
+                crate::cbor_gen::write_text(out, ev);
+            }
+        }
+        Ok(())
+    }
+
+    /// Decodes a value from canonical CBOR, dispatch-free. Unknown keys are
+    /// skipped.
+    pub fn decode_cbor(data: &[u8]) -> Result<Self, crate::cbor_gen::CborError> {
+        let mut dec = crate::cbor_gen::CborDec::new(data);
+        Self::decode_cbor_from(&mut dec)
+    }
+
+    pub(crate) fn decode_cbor_from(dec: &mut crate::cbor_gen::CborDec) -> Result<Self, crate::cbor_gen::CborError> {
+        let mut f_matched: Option<Vec<i64>> = None;
+        let mut f_unassigned: Option<Vec<String>> = None;
+        let mut f_shared: Option<Vec<String>> = None;
+        let n = dec.read_map_header()?;
+        for _ in 0..n {
+            let k = dec.read_text()?;
+            match k.as_str() {
+                "matched" => f_matched = Some({ let sn = dec.read_array_header()?; let mut sv: Vec<i64> = Vec::with_capacity(sn); for _ in 0..sn { sv.push(dec.read_int()?); } sv }),
+                "unassigned" => f_unassigned = Some({ let sn = dec.read_array_header()?; let mut sv: Vec<String> = Vec::with_capacity(sn); for _ in 0..sn { sv.push(dec.read_text()?); } sv }),
+                "shared" => f_shared = Some({ let sn = dec.read_array_header()?; let mut sv: Vec<String> = Vec::with_capacity(sn); for _ in 0..sn { sv.push(dec.read_text()?); } sv }),
+                _ => dec.skip()?,
+            }
+        }
+        Ok(Self {
+            matched: f_matched.ok_or_else(|| crate::cbor_gen::CborError("cbor: missing required field matched".to_string()))?,
+            unassigned: f_unassigned.ok_or_else(|| crate::cbor_gen::CborError("cbor: missing required field unassigned".to_string()))?,
+            shared: f_shared.ok_or_else(|| crate::cbor_gen::CborError("cbor: missing required field shared".to_string()))?,
         })
     }
 }

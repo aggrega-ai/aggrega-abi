@@ -129,6 +129,10 @@ const vectors: Array<[string, string]> = [
   // and a codec that sorted a list, or dropped a zero count, fails them.
   ["RenderNodeInputOmits", "RenderNodeInput"],
   ["RenderNodeOutputOmitted", "RenderNodeOutput"],
+  // A render input carrying component selections, one marked sensitive, and an output whose facts name a
+  // component or none and whose report has every list filled.
+  ["RenderNodeInputComponents", "RenderNodeInput"],
+  ["RenderNodeOutputComponents", "RenderNodeOutput"],
   // A source render input whose first omit entry carries the sensitivity mark and
   // whose second does not. The mark is omitted when false, so this is the vector
   // where dropping a true mark, or writing a false one, moves the bytes.
@@ -194,6 +198,9 @@ const vectors: Array<[string, string]> = [
   // A provider contract claiming to honour omit entries: the claim is omitted
   // when false, so this is the descriptor vector where dropping it moves the bytes.
   ["PluginDescriptorProviderOmits", "PluginDescriptor"],
+  // A provider contract claiming to sort its render into components: omitted
+  // when false, so dropping the claim moves the bytes.
+  ["PluginDescriptorProviderComponents", "PluginDescriptor"],
   // A provider contract claiming to accept the files a Recipe contributes to its
   // boundary's shared output: omitted when false, so this is the descriptor
   // vector where dropping the claim moves the bytes.
@@ -569,6 +576,19 @@ for (const [file, type, path, want] of missingKeyText) {
     );
   });
 }
+
+// A component report holding nothing writes all three lists, each empty and never
+// null or left out.
+test("an empty component report writes empty lists", () => {
+  const empty = { matched: [], unassigned: [], shared: [] };
+  assert.equal(codec("encodeComponentReport")(empty), '{"matched":[],"unassigned":[],"shared":[]}');
+  // A map of three pairs, keys in canonical order, each value an empty array (0x80).
+  const hex = (s: string) => Buffer.from(s).toString("hex");
+  assert.equal(
+    toHex(codec("encodeCBORComponentReport")(empty) as Uint8Array),
+    `a366${hex("shared")}8067${hex("matched")}806a${hex("unassigned")}80`,
+  );
+});
 
 // The value a producer builds holding nothing writes the committed empty-list bytes
 // on both wires, and decoding those bytes yields lists rather than nulls.

@@ -157,6 +157,8 @@ type IREdge struct {
 	Socket string `json:"socket,omitempty" yaml:"socket,omitempty" cbor:"socket,omitempty"`
 	// Alias The developer-defined alias for this connection (e.g., 'primary_db').
 	Alias string `json:"alias,omitempty" yaml:"alias,omitempty" cbor:"alias,omitempty"`
+	// ExportedComponent The name, among what the target's Component exports, that the connection names; `target` is then the node of the whole component. Absent when the connection reaches the whole component.
+	ExportedComponent string `json:"exported_component,omitempty" yaml:"exported_component,omitempty" cbor:"exported_component,omitempty"`
 	// SocketDeclaration Where the socket came from: declared when the catalog entity that owns the socket lists it in usesSchema (the consuming Component, or the originating Feature for a Feature-authored edge), ad-hoc when the Aggregate author named a socket the catalog did not declare. This is a third axis, independent of edge authorship: it says where the socket came from, not who drew the edge, so a Release-authored edge into a declared socket and an Aggregate-authored edge into an ad-hoc socket differ on the two axes independently. A declared socket carries its usesSchema entry, including the selector that constrains which targets the edge may reach; an ad-hoc socket has no catalog entry and therefore no selector, so what the edge may carry is bounded by the target's declared provides alone. Always present, so a consumer never has to read an absent value as declared, and a policy can require every edge to be declared. Distinct from an attachment's binding marker, which answers the same shape of question about a different subject.
 	SocketDeclaration string `json:"socket_declaration" yaml:"socket_declaration" cbor:"socket_declaration"`
 	// OriginFeature If this edge was autonomously declared by a Feature (including credential Features labeled feature.aggrega.ai/kind: secret), this identifies the Feature type URI; an attachment that a Release entry configures records the type the attachment carries once the Aggregate's and the Release's entries are merged, so a Release entry that writes no type records the type it inherits from the Aggregate's attachment. Allows Wasm plugins to isolate their own topology.
@@ -1524,6 +1526,14 @@ func (t IREdge) MarshalJSON() ([]byte, error) {
 		buf.WriteString("\"alias\":")
 		writeJSONString(&buf, t.Alias)
 	}
+	if t.ExportedComponent != "" {
+		if !first {
+			buf.WriteByte(',')
+		}
+		first = false
+		buf.WriteString("\"exported_component\":")
+		writeJSONString(&buf, t.ExportedComponent)
+	}
 	if !first {
 		buf.WriteByte(',')
 	}
@@ -1640,6 +1650,12 @@ func (t *IREdge) UnmarshalJSON(data []byte) error {
 			} else {
 				t.Alias = s
 			}
+		case "exported_component":
+			if s, err := readString(dec); err != nil {
+				return err
+			} else {
+				t.ExportedComponent = s
+			}
 		case "socket_declaration":
 			if s, err := readString(dec); err != nil {
 				return err
@@ -1719,7 +1735,7 @@ func (t *IREdge) UnmarshalJSON(data []byte) error {
 // would yield an empty value indistinguishable from a real one. The check
 // reads the object's own keys and does not descend.
 func (t *IREdge) UnmarshalJSONStrict(data []byte) error {
-	if err := checkJSONKeySet(data, []string{"source", "target", "socket", "alias", "socket_declaration", "origin_feature", "origin_feature_instance", "origin_release", "values", "infra", "inject", "sensitive_payload_leaves"}, []string{"source", "target", "socket_declaration"}); err != nil {
+	if err := checkJSONKeySet(data, []string{"source", "target", "socket", "alias", "exported_component", "socket_declaration", "origin_feature", "origin_feature_instance", "origin_release", "values", "infra", "inject", "sensitive_payload_leaves"}, []string{"source", "target", "socket_declaration"}); err != nil {
 		return err
 	}
 	return t.UnmarshalJSON(data)
@@ -3627,6 +3643,9 @@ func (t IREdge) appendCBOR(dst []byte) ([]byte, error) {
 	if t.OriginRelease != false {
 		n++
 	}
+	if t.ExportedComponent != "" {
+		n++
+	}
 	if t.OriginFeatureInstance != "" {
 		n++
 	}
@@ -3665,6 +3684,10 @@ func (t IREdge) appendCBOR(dst []byte) ([]byte, error) {
 	if t.OriginRelease != false {
 		dst = appendCBORTextString(dst, "origin_release")
 		dst = appendCBORBool(dst, t.OriginRelease)
+	}
+	if t.ExportedComponent != "" {
+		dst = appendCBORTextString(dst, "exported_component")
+		dst = appendCBORTextString(dst, t.ExportedComponent)
 	}
 	dst = appendCBORTextString(dst, "socket_declaration")
 	dst = appendCBORTextString(dst, t.SocketDeclaration)
@@ -3728,6 +3751,12 @@ func (t *IREdge) decodeCBOR(dec *cborDec) error {
 				return err
 			} else {
 				t.Alias = s
+			}
+		case "exported_component":
+			if s, err := dec.readTextString(); err != nil {
+				return err
+			} else {
+				t.ExportedComponent = s
 			}
 		case "socket_declaration":
 			carried[2] = true
@@ -3812,7 +3841,7 @@ func (t *IREdge) decodeCBOR(dec *cborDec) error {
 // own keys and does not descend; a key the shape requires is refused at every
 // level by the decode itself, in the same words.
 func (t *IREdge) DecodeCBORStrict(data []byte) error {
-	if err := checkCBORKeySet(data, []string{"source", "target", "socket", "alias", "socket_declaration", "origin_feature", "origin_feature_instance", "origin_release", "values", "infra", "inject", "sensitive_payload_leaves"}, []string{"source", "target", "socket_declaration"}); err != nil {
+	if err := checkCBORKeySet(data, []string{"source", "target", "socket", "alias", "exported_component", "socket_declaration", "origin_feature", "origin_feature_instance", "origin_release", "values", "infra", "inject", "sensitive_payload_leaves"}, []string{"source", "target", "socket_declaration"}); err != nil {
 		return err
 	}
 	return t.DecodeCBOR(data)

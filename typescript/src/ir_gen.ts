@@ -165,6 +165,8 @@ export interface IREdge {
   socket?: string;
   // The developer-defined alias for this connection (e.g., 'primary_db').
   alias?: string;
+  // The name, among what the target's Component exports, that the connection names; `target` is then the node of the whole component. Absent when the connection reaches the whole component.
+  exported_component?: string;
   // Where the socket came from: declared when the catalog entity that owns the socket lists it in usesSchema (the consuming Component, or the originating Feature for a Feature-authored edge), ad-hoc when the Aggregate author named a socket the catalog did not declare. This is a third axis, independent of edge authorship: it says where the socket came from, not who drew the edge, so a Release-authored edge into a declared socket and an Aggregate-authored edge into an ad-hoc socket differ on the two axes independently. A declared socket carries its usesSchema entry, including the selector that constrains which targets the edge may reach; an ad-hoc socket has no catalog entry and therefore no selector, so what the edge may carry is bounded by the target's declared provides alone. Always present, so a consumer never has to read an absent value as declared, and a policy can require every edge to be declared. Distinct from an attachment's binding marker, which answers the same shape of question about a different subject.
   socket_declaration: string;
   // If this edge was autonomously declared by a Feature (including credential Features labeled feature.aggrega.ai/kind: secret), this identifies the Feature type URI; an attachment that a Release entry configures records the type the attachment carries once the Aggregate's and the Release's entries are merged, so a Release entry that writes no type records the type it inherits from the Aggregate's attachment. Allows Wasm plugins to isolate their own topology.
@@ -441,6 +443,7 @@ export function encodeIREdge(v: IREdge): string {
   parts.push(`${jstr("target")}:${jstr(v.target)}`);
   if (v.socket !== undefined && v.socket !== "") parts.push(`${jstr("socket")}:${jstr(v.socket)}`);
   if (v.alias !== undefined && v.alias !== "") parts.push(`${jstr("alias")}:${jstr(v.alias)}`);
+  if (v.exported_component !== undefined && v.exported_component !== "") parts.push(`${jstr("exported_component")}:${jstr(v.exported_component)}`);
   parts.push(`${jstr("socket_declaration")}:${jstr(v.socket_declaration)}`);
   if (v.origin_feature !== undefined && v.origin_feature !== "") parts.push(`${jstr("origin_feature")}:${jstr(v.origin_feature)}`);
   if (v.origin_feature_instance !== undefined && v.origin_feature_instance !== "") parts.push(`${jstr("origin_feature_instance")}:${jstr(v.origin_feature_instance)}`);
@@ -1167,6 +1170,7 @@ export function appendCBORIREdge(out: number[], v: IREdge): void {
   if (v.values !== undefined && v.values !== null) n++;
   if (v.origin_feature !== undefined && v.origin_feature !== "") n++;
   if (v.origin_release !== undefined && v.origin_release !== false) n++;
+  if (v.exported_component !== undefined && v.exported_component !== "") n++;
   if (v.origin_feature_instance !== undefined && v.origin_feature_instance !== "") n++;
   if (v.sensitive_payload_leaves !== undefined && v.sensitive_payload_leaves.length > 0) n++;
   writeHead(out, 5, n);
@@ -1202,6 +1206,10 @@ export function appendCBORIREdge(out: number[], v: IREdge): void {
     writeText(out, "origin_release");
     writeBool(out, v.origin_release);
   }
+  if (v.exported_component !== undefined && v.exported_component !== "") {
+    writeText(out, "exported_component");
+    writeText(out, v.exported_component);
+  }
   writeText(out, "socket_declaration");
   writeText(out, v.socket_declaration);
   if (v.origin_feature_instance !== undefined && v.origin_feature_instance !== "") {
@@ -1235,6 +1243,7 @@ export function decodeCBORIREdgeFrom(dec: CborDec): IREdge {
       case "target": o["target"] = dec.readText(); break;
       case "socket": o["socket"] = dec.readText(); break;
       case "alias": o["alias"] = dec.readText(); break;
+      case "exported_component": o["exported_component"] = dec.readText(); break;
       case "socket_declaration": o["socket_declaration"] = dec.readText(); break;
       case "origin_feature": o["origin_feature"] = dec.readText(); break;
       case "origin_feature_instance": o["origin_feature_instance"] = dec.readText(); break;

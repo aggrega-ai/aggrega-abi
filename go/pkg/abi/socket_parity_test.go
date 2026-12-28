@@ -617,6 +617,55 @@ func TestSocketParity_PluginDescriptorProvider(t *testing.T) {
 	roundTripBothGolden[abi.PluginDescriptor](t, "PluginDescriptorProvider")
 }
 
+// TestSocketParity_RenderNodeInputComponents pins a render input carrying component
+// selections, listed out of name order, the first marked sensitive and the second
+// not. The list and the mark are omitted when empty or false, so this is the vector
+// where dropping either, or writing a false mark, moves the bytes.
+func TestSocketParity_RenderNodeInputComponents(t *testing.T) {
+	t.Parallel()
+	roundTripBothGolden[abi.RenderNodeInput](t, "RenderNodeInputComponents")
+}
+
+// TestSocketParity_RenderNodeOutputComponents pins a render output sorted into
+// components: one fact naming a component beside one about the whole node, and a
+// report with every list filled, a zero count among them.
+func TestSocketParity_RenderNodeOutputComponents(t *testing.T) {
+	t.Parallel()
+	roundTripBothGolden[abi.RenderNodeOutput](t, "RenderNodeOutputComponents")
+}
+
+// TestSocketParity_PluginDescriptorProviderComponents pins a provider contract that
+// claims to sort its render into components. The claim is omitted when false.
+func TestSocketParity_PluginDescriptorProviderComponents(t *testing.T) {
+	t.Parallel()
+	roundTripBothGolden[abi.PluginDescriptor](t, "PluginDescriptorProviderComponents")
+}
+
+// TestSocketParity_ComponentReportNilLists holds a report a guest builds with its
+// lists left nil to the wire the socket requires: all three present, each an empty
+// list and never a null.
+func TestSocketParity_ComponentReportNilLists(t *testing.T) {
+	t.Parallel()
+	gotJSON, err := json.Marshal(abi.ComponentReport{})
+	if err != nil {
+		t.Fatalf("marshal the empty report: %v", err)
+	}
+	if want := `{"matched":[],"unassigned":[],"shared":[]}`; string(gotJSON) != want {
+		t.Errorf("the empty report's JSON wire is %s, want %s", gotJSON, want)
+	}
+	gotCBOR, err := abi.ComponentReport{}.EncodeCBOR()
+	if err != nil {
+		t.Fatalf("encode the empty report: %v", err)
+	}
+	// A map of three pairs, keys in canonical order, each value an empty array (0x80).
+	want := "a3" + "66" + hex.EncodeToString([]byte("shared")) + "80" +
+		"67" + hex.EncodeToString([]byte("matched")) + "80" +
+		"6a" + hex.EncodeToString([]byte("unassigned")) + "80"
+	if got := hex.EncodeToString(gotCBOR); got != want {
+		t.Errorf("the empty report's CBOR wire is %s, want %s", got, want)
+	}
+}
+
 // TestSocketParity_PluginDescriptorProviderOmits pins a provider contract that
 // claims to honour omit entries. The claim is omitted when false, so every other
 // descriptor vector carries the same bytes whether the codec handles it or drops

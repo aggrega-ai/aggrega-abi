@@ -25,7 +25,7 @@ function encodeOpaque(v: unknown): string {
   return JSON.stringify(v);
 }
 
-// The payload a Provider guest receives on its render_node export: the per-node IR projection the guest renders, the render-time context, the pre-evaluated inputs the node's bound Recipe declares — an acquired-source listing, a workload, an artifact set — each present only when that Recipe declares it, and the entries naming rendered units the guest leaves out of a source render.
+// The payload a Provider guest receives on its render_node export: the per-node IR projection the guest renders, the render-time context, the pre-evaluated inputs the node's bound Recipe declares — an acquired-source listing, a workload, an artifact set — each present only when that Recipe declares it, the entries naming rendered units the guest leaves out of a source render, and the component selections the guest sorts its render by.
 export interface RenderNodeInput {
   node: IRNodeProjection;
   // The render-time context the host hands the guest, carried as the bytes of its JSON document; this schema leaves the object undeclared. It is the context a pipeline step of the same node receives, plus the indentation width: parameters, the Release's parameter values sorted by name, absent when there are none; annotations, the node's annotations split by where each was written into aggregate, release and catalog, each absent when empty; boundary, the boundary the node sits in: name, path (its segments), sync_wave (absent when 0), directory, sub_directory (absent when there is none) and annotations (the set the Release's boundaries cascade down to the node, with its own Release entry's layered last; absent when empty); and yaml_indent, the render-wide indentation width the guest serializes its output at. The render of a boundary-scope FeatureRecipe, which has no host component, receives the context its pipeline step receives, plus yaml_indent: parameters; annotations carrying the release bucket alone, which is the boundary's own annotation set; and a boundary carrying its name, path and that same set as its annotations. The well-known aggrega.ai/* annotations are read from the aggregate bucket with the release bucket written over it, so a key both carry takes the Release's value; a standard-library provider reads them from that layered set and never from the catalog bucket, so a catalog value never decides one, and a boundary-scope FeatureRecipe, whose context carries no aggregate bucket, renders by its boundary's values rather than by any component's.
@@ -38,6 +38,8 @@ export interface RenderNodeInput {
   artifacts_projection?: ArtifactsProjection;
   // The entries naming rendered units the guest leaves out of this node's output, in the order the author declared them. Each entry arrives resolved, its fields plain strings, and an entry that does not apply to this build is not carried. What an entry's kind, name, namespace and subchart select is this provider's own documented contract, not this socket's: the guest matches every entry against what it rendered in its own format's terms, leaves each unit an entry matches out of everything it returns — its files, the names it declares in derived_keys and the facts it reports in render_facts — and reports in the output's omitted how many units each entry matched. The entries accompany a source listing and no other input: a render of a synthesized workload or of an artifact set never carries them. Absent when there are no entries, and a guest handed none renders exactly as it would if the field did not exist.
   omits?: OmitEntry[];
+  // The components the node's Recipe declares, each with the selector saying which rendered workloads it is, in the order the author declared them; one left out of this build is not carried. The guest matches every selector against what it rendered, labels the facts it reports about each component with that component's name, and reports in the output's component_report what each selector matched and what it could not place. Unlike omit entries, which accompany only a source listing, the selections accompany every render of the component itself: of a source, of a synthesized workload and of an artifact set. Absent when the Recipe declares no components, and a guest handed none renders exactly as it would if the field did not exist.
+  components?: ComponentSelection[];
 }
 
 // The per-node IR data a Provider guest renders — a bounded projection of the full IR node carrying the per-node identity and the provenance the guest stamps onto every emitted manifest: its id, type, resolved recipe, values, whether a values mapping produced those values, feature attachments, the sensitivity marking over its rendered keys and over the values as a whole, outbound uses edges, boundary path, sync wave, Recipe identity, component-id override, derived-name basis, and build provenance. The identity and the derived-name basis are two carries because they answer two questions — what a resource belongs to, and what an author's own source renders against — and a Feature attachment delivering source its author wrote is where the two answers differ. Source-file content is not carried here; it travels separately in the source projection. Every key set here has a fixed order — features and uses in author order, values and the sensitivity marking in sorted key order — so the wire payload is byte-identical across runs of identical input.
@@ -92,16 +94,18 @@ export interface NodeProvenance {
   provider_version?: string;
 }
 
-// The payload a Provider guest returns from its render_node export: the serialized bytes of each output file the guest emitted, the names it derived into each of its own key spaces, the facts it reports about what it emitted, how many rendered units each omit entry it was handed matched, and any diagnostics the guest raised while rendering. The guest returns each file's serialized bytes; the host writes them verbatim and runs no serializer. Determinism is the guest's responsibility: identical input must produce identical bytes.
+// The payload a Provider guest returns from its render_node export: the serialized bytes of each output file the guest emitted, the names it derived into each of its own key spaces, the facts it reports about what it emitted, how many rendered units each omit entry it was handed matched, how the render sorted into the components it was handed, and any diagnostics the guest raised while rendering. The guest returns each file's serialized bytes; the host writes them verbatim and runs no serializer. Determinism is the guest's responsibility: identical input must produce identical bytes.
 export interface RenderNodeOutput {
   // The output files the guest emitted, in emission order. Each names its on-disk path and carries the serialized bytes the host writes verbatim.
   files: RenderedFile[];
   // The names the guest derived while rendering this node, keyed by the key space it derived them into, each space carrying its names in derivation order. A guest that derives the name its output addresses a resource by has put that name inside the file bytes the host writes verbatim, where the host cannot see it; declaring it here is how the guest asks the host to confirm no two derivations landed on one name. The host compares declared names for equality within one declared space and does nothing else — it does not parse a name, does not learn what a space or a name means, and never derives one itself. Two contributors to the same assembled output that declare the same name in the same space halt the build, and the halt names the space, the name, and both contributors. Both the space names and the names within them are the guest's own vocabulary: a guest wanting uniqueness across a narrower or wider scope than one assembled output expresses that scope in the space name it declares. Preserves declaration order so the payload is byte-identical across runs of identical input. Absent when the guest derives no names it wants checked, which leaves the check inert for that guest.
   derived_keys?: Map<string, string[]>;
-  // Facts the guest reports about what it emitted for this node, in the order the guest lists them. Each fact pairs a name with a value, and both are the guest's own vocabulary: which facts a provider reports, what each name means and what its entries hold are part of that provider's documented contract, not of this socket's. Every fact's value is a list, even when it holds one entry: the host refuses a fact whose value is anything else, naming the provider and the fact, and halts the build. That is the one thing the host learns about a value. It keys facts by name and hands each list to the templates that read it, joining the lists of one name reported by more than one render of the same node in the order those renders ran, and it never learns what a name or an entry means or derives a fact itself — so a provider can report something only its own format knowledge can see, such as a property of the documents it wrote, without the host learning that format. Reporting facts never changes what is written: the files the host writes are the files the guest returned, whether or not facts accompany them. The guest lists its facts in a fixed order so the payload is byte-identical across runs of identical input. Absent when the guest reports nothing, which is a complete answer rather than a missing one.
+  // Facts the guest reports about what it emitted for this node, in the order the guest lists them. Each fact pairs a name with a value, and both are the guest's own vocabulary: which facts a provider reports, what each name means and what its entries hold are part of that provider's documented contract, not of this socket's. Every fact's value is a list, even when it holds one entry: the host refuses a fact whose value is anything else, naming the provider and the fact, and halts the build. That is the one thing the host learns about a value. It keys facts by name and hands each list to the templates that read it, joining the lists of one name reported by more than one render of the same node in the order those renders ran, and it never learns what a name or an entry means or derives a fact itself — so a provider can report something only its own format knowledge can see, such as a property of the documents it wrote, without the host learning that format. Reporting facts never changes what is written: the files the host writes are the files the guest returned, whether or not facts accompany them. The guest lists its facts in a fixed order so the payload is byte-identical across runs of identical input. Absent when the guest reports nothing, which is a complete answer rather than a missing one. A guest handed component selections returns its facts about the whole node as if it had been handed none, and beside them the facts of each component, each naming its component.
   render_facts?: RenderFact[];
   // How many rendered units each entry of the input's omits matched: one count per entry the guest was handed, in the same order, each the number of units that entry matched whether or not another entry also matched them. A count of zero is a complete answer — the entry matched nothing the guest rendered. The counts are all the socket carries back about what was left out: the units themselves are simply absent from what the guest returned. Absent when the guest was handed no entries.
   omitted?: number[];
+  // How what the guest rendered sorted into the components the input carried. Absent when the guest was handed none.
+  component_report?: ComponentReport;
   // Diagnostics the guest raised while rendering. Each element is the shared Wasm-plugin diagnostic shape.
   diagnostics?: Diagnostic[];
   // A failure message set when the guest ran but could not complete the operation; absent on success. It is distinct from any diagnostics the output carries: diagnostics report issues found during a run that still produced a result, while error reports that the operation itself did not complete. The host surfaces a present error as a failed plugin invocation.
@@ -138,6 +142,8 @@ export interface RenderedFile {
 export interface RenderFact {
   // The fact's name, from the provider's own documented vocabulary.
   name: string;
+  // The component of the Recipe the fact is about, exported or not, by the name the input's components gave it. Absent on a fact about the whole node. The host keeps the facts of each component apart from those of the whole node.
+  component?: string;
   // The fact's value: a JSON array — always a list, even with one entry or none — whose entries are any JSON values in the shape the provider documents for that name. A list is what lets one name be reported by more than one render of a node: the host joins the lists into one. It is carried as the JSON document the guest wrote, byte for byte, so the order of the list's entries and of each object's keys is the guest's own.
   value: unknown;
 }
@@ -154,6 +160,26 @@ export interface OmitEntry {
   subchart?: string;
   // True when the template that produced any of the entry's kind, name, namespace or subchart reads a value an author declared sensitive, or a value traced to one. It is read from each field's template against the declarations — a reference reaching a declared value, the template handing on the whole of its data, or a template that does not parse all count — and never from the resolved strings. The mark covers the whole entry rather than naming the field, so a guest treats a marked entry as it treats every other marked value on its input: it still matches and counts the entry by its fields, which is what the entry is for, and keeps every field of it out of any text a person reads — a refusal, a warning or a log line. Absent when no field's template reads such a value; absence never states that no field is sensitive.
   sensitive?: boolean;
+}
+
+// One component a Recipe declares, as a Provider guest is handed it: its name and the selector, already resolved to a plain string, saying which rendered workloads it is.
+export interface ComponentSelection {
+  // The component's name, which the guest writes on each fact it reports about the component.
+  name: string;
+  // Kubernetes-style label selector the guest matches against the labels of the workloads it rendered, in the terms of its own format.
+  selector: string;
+  // True when the template that produced the selector reads a value an author declared sensitive, or a value traced to one. It is read from the selector's template against the declarations — a reference reaching a declared value, the template handing on the whole of its data, or a template that does not parse all count — and never from the resolved string. A guest treats a marked selection as it treats every other marked value on its input: it still matches and counts by the selector, which is what the selector is for, and keeps the selector, and any label value of a workload that it matches on, out of any text a person reads — a refusal, a warning, a log line or a sentence of its component_report. Absent when the template reads no such value; absence never states that the selector is not sensitive.
+  sensitive?: boolean;
+}
+
+// What a Provider guest reports about sorting one render into the components it was handed. All three lists are always present: unlike omitted, which is absent when the guest was handed no entries, the report exists only when components were handed, and a list with nothing to report is written as an empty list, never null and never left out.
+export interface ComponentReport {
+  // How many rendered workloads each entry of the input's components matched: one count per entry, in the same order. A count of zero is a complete answer for one render.
+  matched: number[];
+  // The rendered workloads no selector matched, one sentence-ready string each, worded by the guest in its own format's terms. Empty when every workload was matched.
+  unassigned: string[];
+  // The rendered workloads more than one selector matched, one sentence-ready string each, worded by the guest in its own format's terms. Empty when no workload was matched twice.
+  shared: string[];
 }
 
 // One file of a pre-packaged source projection: its path relative to the source root and its raw bytes, exactly as the host read them from the local source at compile time.
@@ -525,6 +551,7 @@ export function encodeRenderNodeInput(v: RenderNodeInput): string {
   if (v.workload_projection !== undefined && v.workload_projection !== null) parts.push(`${jstr("workload_projection")}:${encodeWorkloadProjection(v.workload_projection)}`);
   if (v.artifacts_projection !== undefined && v.artifacts_projection !== null) parts.push(`${jstr("artifacts_projection")}:${encodeArtifactsProjection(v.artifacts_projection)}`);
   if (v.omits !== undefined && v.omits.length > 0) parts.push(`${jstr("omits")}:${`[${v.omits!.map((e0) => encodeOmitEntry(e0)).join(",")}]`}`);
+  if (v.components !== undefined && v.components.length > 0) parts.push(`${jstr("components")}:${`[${v.components!.map((e0) => encodeComponentSelection(e0)).join(",")}]`}`);
   return `{${parts.join(",")}}`;
 }
 
@@ -538,6 +565,7 @@ export function decodeRenderNodeInput(data: string): RenderNodeInput {
       case "workload_projection": o["workload_projection"] = (raw === "null" ? null : decodeWorkloadProjection(raw)); break;
       case "artifacts_projection": o["artifacts_projection"] = JSON.parse(raw); break;
       case "omits": o["omits"] = JSON.parse(raw); break;
+      case "components": o["components"] = JSON.parse(raw); break;
     }
   });
   checkKeysRenderNodeInput(o);
@@ -549,6 +577,7 @@ function checkKeysRenderNodeInput(o: any): void {
   if (o["source_listing"] != null) checkKeysSourceListing(o["source_listing"]);
   if (o["artifacts_projection"] != null) checkKeysArtifactsProjection(o["artifacts_projection"]);
   if (Array.isArray(o["omits"])) for (const e0 of o["omits"]) { if (e0 != null) checkKeysOmitEntry(e0); }
+  if (Array.isArray(o["components"])) for (const e0 of o["components"]) { if (e0 != null) checkKeysComponentSelection(e0); }
 }
 
 export function encodeIRNodeProjection(v: IRNodeProjection): string {
@@ -624,6 +653,7 @@ export function encodeRenderNodeOutput(v: RenderNodeOutput): string {
   if (v.derived_keys !== undefined && v.derived_keys.size > 0) parts.push(`${jstr("derived_keys")}:${writeOrderedObject(v.derived_keys!, (v0) => `[${v0!.map((e1) => jstr(e1)).join(",")}]`)}`);
   if (v.render_facts !== undefined && v.render_facts.length > 0) parts.push(`${jstr("render_facts")}:${`[${v.render_facts!.map((e0) => encodeRenderFact(e0)).join(",")}]`}`);
   if (v.omitted !== undefined && v.omitted.length > 0) parts.push(`${jstr("omitted")}:${`[${v.omitted!.map((e0) => String(e0)).join(",")}]`}`);
+  if (v.component_report !== undefined && v.component_report !== null) parts.push(`${jstr("component_report")}:${encodeComponentReport(v.component_report)}`);
   if (v.diagnostics !== undefined && v.diagnostics.length > 0) parts.push(`${jstr("diagnostics")}:${`[${v.diagnostics!.map((e0) => encodeDiagnostic(e0)).join(",")}]`}`);
   if (v.error !== undefined && v.error !== "") parts.push(`${jstr("error")}:${jstr(v.error)}`);
   if (v.condition_code !== undefined && v.condition_code !== "") parts.push(`${jstr("condition_code")}:${jstr(v.condition_code)}`);
@@ -639,6 +669,7 @@ export function decodeRenderNodeOutput(data: string): RenderNodeOutput {
       case "derived_keys": o["derived_keys"] = readOrderedObject(raw, (r0) => JSON.parse(r0)); break;
       case "render_facts": o["render_facts"] = JSON.parse(raw); break;
       case "omitted": o["omitted"] = JSON.parse(raw); break;
+      case "component_report": o["component_report"] = JSON.parse(raw); break;
       case "diagnostics": o["diagnostics"] = readJSONArray(raw, (r0) => decodeDiagnostic(r0)); break;
       case "error": o["error"] = JSON.parse(raw); break;
       case "condition_code": o["condition_code"] = JSON.parse(raw); break;
@@ -653,6 +684,7 @@ function checkKeysRenderNodeOutput(o: any): void {
   requireKeys(o, ["files"]);
   if (Array.isArray(o["files"])) for (const e0 of o["files"]) { if (e0 != null) checkKeysRenderedFile(e0); }
   if (Array.isArray(o["render_facts"])) for (const e0 of o["render_facts"]) { if (e0 != null) checkKeysRenderFact(e0); }
+  if (o["component_report"] != null) checkKeysComponentReport(o["component_report"]);
 }
 
 export function encodeValidateNodeOutput(v: ValidateNodeOutput): string {
@@ -698,6 +730,7 @@ function checkKeysRenderedFile(o: any): void {
 export function encodeRenderFact(v: RenderFact): string {
   const parts: string[] = [];
   parts.push(`${jstr("name")}:${jstr(v.name)}`);
+  if (v.component !== undefined && v.component !== "") parts.push(`${jstr("component")}:${jstr(v.component)}`);
   parts.push(`${jstr("value")}:${encodeOpaque(v.value)}`);
   return `{${parts.join(",")}}`;
 }
@@ -730,6 +763,42 @@ export function decodeOmitEntry(data: string): OmitEntry {
 
 function checkKeysOmitEntry(o: any): void {
   requireKeys(o, ["kind", "name"]);
+}
+
+export function encodeComponentSelection(v: ComponentSelection): string {
+  const parts: string[] = [];
+  parts.push(`${jstr("name")}:${jstr(v.name)}`);
+  parts.push(`${jstr("selector")}:${jstr(v.selector)}`);
+  if (v.sensitive !== undefined && v.sensitive !== false) parts.push(`${jstr("sensitive")}:${String(v.sensitive)}`);
+  return `{${parts.join(",")}}`;
+}
+
+export function decodeComponentSelection(data: string): ComponentSelection {
+  const o: any = JSON.parse(data);
+  checkKeysComponentSelection(o);
+  return o as ComponentSelection;
+}
+
+function checkKeysComponentSelection(o: any): void {
+  requireKeys(o, ["name", "selector"]);
+}
+
+export function encodeComponentReport(v: ComponentReport): string {
+  const parts: string[] = [];
+  parts.push(`${jstr("matched")}:${`[${v.matched!.map((e0) => String(e0)).join(",")}]`}`);
+  parts.push(`${jstr("unassigned")}:${`[${v.unassigned!.map((e0) => jstr(e0)).join(",")}]`}`);
+  parts.push(`${jstr("shared")}:${`[${v.shared!.map((e0) => jstr(e0)).join(",")}]`}`);
+  return `{${parts.join(",")}}`;
+}
+
+export function decodeComponentReport(data: string): ComponentReport {
+  const o: any = JSON.parse(data);
+  checkKeysComponentReport(o);
+  return o as ComponentReport;
+}
+
+function checkKeysComponentReport(o: any): void {
+  requireKeys(o, ["matched", "unassigned", "shared"]);
 }
 
 export function encodeSourceFile(v: SourceFile): string {
@@ -1419,6 +1488,7 @@ export function encodeCBORRenderNodeInput(v: RenderNodeInput): Uint8Array {
 export function appendCBORRenderNodeInput(out: number[], v: RenderNodeInput): void {
   let n = 2;
   if (v.omits !== undefined && v.omits.length > 0) n++;
+  if (v.components !== undefined && v.components.length > 0) n++;
   if (v.source_listing !== undefined && v.source_listing !== null) n++;
   if (v.workload_projection !== undefined && v.workload_projection !== null) n++;
   if (v.artifacts_projection !== undefined && v.artifacts_projection !== null) n++;
@@ -1437,6 +1507,16 @@ export function appendCBORRenderNodeInput(out: number[], v: RenderNodeInput): vo
   }
   writeText(out, "context");
   writeBytes(out, utf8Encode(JSON.stringify(v.context)));
+  if (v.components !== undefined && v.components.length > 0) {
+    writeText(out, "components");
+    {
+      const a0 = v.components;
+      writeHead(out, 4, a0.length);
+      for (const ee0 of a0) {
+        appendCBORComponentSelection(out, ee0);
+      }
+    }
+  }
   if (v.source_listing !== undefined && v.source_listing !== null) {
     writeText(out, "source_listing");
     appendCBORSourceListing(out, v.source_listing);
@@ -1468,6 +1548,7 @@ export function decodeCBORRenderNodeInputFrom(dec: CborDec): RenderNodeInput {
       case "workload_projection": o["workload_projection"] = decodeCBORWorkloadProjectionFrom(dec); break;
       case "artifacts_projection": o["artifacts_projection"] = decodeCBORArtifactsProjectionFrom(dec); break;
       case "omits": o["omits"] = (() => { const a: any[] = []; const sn = dec.readArrayHeader(); for (let j = 0; j < sn; j++) { a.push(decodeCBOROmitEntryFrom(dec)); } return a; })(); break;
+      case "components": o["components"] = (() => { const a: any[] = []; const sn = dec.readArrayHeader(); for (let j = 0; j < sn; j++) { a.push(decodeCBORComponentSelectionFrom(dec)); } return a; })(); break;
       default: dec.skip();
     }
   }
@@ -1712,6 +1793,7 @@ export function appendCBORRenderNodeOutput(out: number[], v: RenderNodeOutput): 
   if (v.derived_keys !== undefined && v.derived_keys.size > 0) n++;
   if (v.render_facts !== undefined && v.render_facts.length > 0) n++;
   if (v.condition_code !== undefined && v.condition_code !== "") n++;
+  if (v.component_report !== undefined && v.component_report !== null) n++;
   if (v.condition_short_code !== undefined && v.condition_short_code !== "") n++;
   writeHead(out, 5, n);
   if (v.error !== undefined && v.error !== "") {
@@ -1778,6 +1860,10 @@ export function appendCBORRenderNodeOutput(out: number[], v: RenderNodeOutput): 
     writeText(out, "condition_code");
     writeText(out, v.condition_code);
   }
+  if (v.component_report !== undefined && v.component_report !== null) {
+    writeText(out, "component_report");
+    appendCBORComponentReport(out, v.component_report);
+  }
   if (v.condition_short_code !== undefined && v.condition_short_code !== "") {
     writeText(out, "condition_short_code");
     writeText(out, v.condition_short_code);
@@ -1799,6 +1885,7 @@ export function decodeCBORRenderNodeOutputFrom(dec: CborDec): RenderNodeOutput {
       case "derived_keys": o["derived_keys"] = (() => { const m = new Map<string, any>(); const mn = dec.readArrayHeader(); for (let j = 0; j < mn; j++) { const mk = dec.readEntryKey(); if (m.has(mk)) throw duplicateKeyError(mk); m.set(mk, (() => { const a: any[] = []; const sn = dec.readArrayHeader(); for (let j = 0; j < sn; j++) { a.push(dec.readText()); } return a; })()); } return m; })(); break;
       case "render_facts": o["render_facts"] = (() => { const a: any[] = []; const sn = dec.readArrayHeader(); for (let j = 0; j < sn; j++) { a.push(decodeCBORRenderFactFrom(dec)); } return a; })(); break;
       case "omitted": o["omitted"] = (() => { const a: any[] = []; const sn = dec.readArrayHeader(); for (let j = 0; j < sn; j++) { a.push(dec.readInt()); } return a; })(); break;
+      case "component_report": o["component_report"] = decodeCBORComponentReportFrom(dec); break;
       case "diagnostics": o["diagnostics"] = (() => { const a: any[] = []; const sn = dec.readArrayHeader(); for (let j = 0; j < sn; j++) { a.push(decodeCBORDiagnosticFrom(dec)); } return a; })(); break;
       case "error": o["error"] = dec.readText(); break;
       case "condition_code": o["condition_code"] = dec.readText(); break;
@@ -1917,11 +2004,16 @@ export function encodeCBORRenderFact(v: RenderFact): Uint8Array {
 
 export function appendCBORRenderFact(out: number[], v: RenderFact): void {
   let n = 2;
+  if (v.component !== undefined && v.component !== "") n++;
   writeHead(out, 5, n);
   writeText(out, "name");
   writeText(out, v.name);
   writeText(out, "value");
   writeBytes(out, utf8Encode(JSON.stringify(v.value)));
+  if (v.component !== undefined && v.component !== "") {
+    writeText(out, "component");
+    writeText(out, v.component);
+  }
 }
 
 export function decodeCBORRenderFact(data: Uint8Array): RenderFact {
@@ -1936,6 +2028,7 @@ export function decodeCBORRenderFactFrom(dec: CborDec): RenderFact {
     const k = dec.readText();
     switch (k) {
       case "name": o["name"] = dec.readText(); break;
+      case "component": o["component"] = dec.readText(); break;
       case "value": o["value"] = JSON.parse(utf8Decode(dec.readBytes())); break;
       default: dec.skip();
     }
@@ -1995,6 +2088,103 @@ export function decodeCBOROmitEntryFrom(dec: CborDec): OmitEntry {
   }
   requireKeys(o, ["kind", "name"]);
   return o as OmitEntry;
+}
+
+export function encodeCBORComponentSelection(v: ComponentSelection): Uint8Array {
+  const out: number[] = [];
+  appendCBORComponentSelection(out, v);
+  return new Uint8Array(out);
+}
+
+export function appendCBORComponentSelection(out: number[], v: ComponentSelection): void {
+  let n = 2;
+  if (v.sensitive !== undefined && v.sensitive !== false) n++;
+  writeHead(out, 5, n);
+  writeText(out, "name");
+  writeText(out, v.name);
+  writeText(out, "selector");
+  writeText(out, v.selector);
+  if (v.sensitive !== undefined && v.sensitive !== false) {
+    writeText(out, "sensitive");
+    writeBool(out, v.sensitive);
+  }
+}
+
+export function decodeCBORComponentSelection(data: Uint8Array): ComponentSelection {
+  const dec = new CborDec(data);
+  return decodeCBORComponentSelectionFrom(dec);
+}
+
+export function decodeCBORComponentSelectionFrom(dec: CborDec): ComponentSelection {
+  const o: any = {};
+  const n = dec.readMapHeader();
+  for (let i = 0; i < n; i++) {
+    const k = dec.readText();
+    switch (k) {
+      case "name": o["name"] = dec.readText(); break;
+      case "selector": o["selector"] = dec.readText(); break;
+      case "sensitive": o["sensitive"] = dec.readBool(); break;
+      default: dec.skip();
+    }
+  }
+  requireKeys(o, ["name", "selector"]);
+  return o as ComponentSelection;
+}
+
+export function encodeCBORComponentReport(v: ComponentReport): Uint8Array {
+  const out: number[] = [];
+  appendCBORComponentReport(out, v);
+  return new Uint8Array(out);
+}
+
+export function appendCBORComponentReport(out: number[], v: ComponentReport): void {
+  let n = 3;
+  writeHead(out, 5, n);
+  writeText(out, "shared");
+  {
+    const a0 = v.shared;
+    writeHead(out, 4, a0.length);
+    for (const ee0 of a0) {
+      writeText(out, ee0);
+    }
+  }
+  writeText(out, "matched");
+  {
+    const a0 = v.matched;
+    writeHead(out, 4, a0.length);
+    for (const ee0 of a0) {
+      writeInt(out, ee0);
+    }
+  }
+  writeText(out, "unassigned");
+  {
+    const a0 = v.unassigned;
+    writeHead(out, 4, a0.length);
+    for (const ee0 of a0) {
+      writeText(out, ee0);
+    }
+  }
+}
+
+export function decodeCBORComponentReport(data: Uint8Array): ComponentReport {
+  const dec = new CborDec(data);
+  return decodeCBORComponentReportFrom(dec);
+}
+
+export function decodeCBORComponentReportFrom(dec: CborDec): ComponentReport {
+  const o: any = {};
+  const n = dec.readMapHeader();
+  for (let i = 0; i < n; i++) {
+    const k = dec.readText();
+    switch (k) {
+      case "matched": o["matched"] = (() => { const a: any[] = []; const sn = dec.readArrayHeader(); for (let j = 0; j < sn; j++) { a.push(dec.readInt()); } return a; })(); break;
+      case "unassigned": o["unassigned"] = (() => { const a: any[] = []; const sn = dec.readArrayHeader(); for (let j = 0; j < sn; j++) { a.push(dec.readText()); } return a; })(); break;
+      case "shared": o["shared"] = (() => { const a: any[] = []; const sn = dec.readArrayHeader(); for (let j = 0; j < sn; j++) { a.push(dec.readText()); } return a; })(); break;
+      default: dec.skip();
+    }
+  }
+  requireKeys(o, ["matched", "unassigned", "shared"]);
+  return o as ComponentReport;
 }
 
 export function encodeCBORSourceFile(v: SourceFile): Uint8Array {
