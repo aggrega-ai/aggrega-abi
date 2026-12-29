@@ -1140,6 +1140,8 @@ export interface WorkspaceEntityRef {
   name: string;
   // The document declaring it, as a path relative to the workspace root.
   file: string;
+  // What the Component says of an exported component. Written only on a connection candidate named `<component>.<name>`, where the Component gives it one.
+  description?: string;
 }
 
 // One entity, with where it was read from. A workspace document reports its workspace-relative path; an entity resolved from the configured catalog directories reports an empty path, because the only path it has would mean nothing to a client. The origin says which of the two it is, rather than leaving an empty path to be read as a field nobody filled in.
@@ -4203,6 +4205,7 @@ export function encodeWorkspaceEntityRef(v: WorkspaceEntityRef): string {
   parts.push(`${jstr("kind")}:${jstr(v.kind)}`);
   parts.push(`${jstr("name")}:${jstr(v.name)}`);
   parts.push(`${jstr("file")}:${jstr(v.file)}`);
+  if (v.description !== undefined && v.description !== "") parts.push(`${jstr("description")}:${jstr(v.description)}`);
   return `{${parts.join(",")}}`;
 }
 
