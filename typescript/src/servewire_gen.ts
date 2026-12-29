@@ -1140,7 +1140,7 @@ export interface WorkspaceEntityRef {
   name: string;
   // The document declaring it, as a path relative to the workspace root.
   file: string;
-  // What the Component says of an exported component. Written only on a connection candidate named `<component>.<name>`, where the Component gives it one.
+  // What the Component says of an exported component. Written only on a connection candidate for an exported component, listed as `<Component>.<name>`, which is not a target: a connection names an instance of that Component, `<instance>.<name>`.
   description?: string;
 }
 
@@ -1218,6 +1218,18 @@ export interface CompletionItem {
   documentation?: string;
   // The value to order by, where it differs from the label.
   sortText?: string;
+  // The value what is already written is matched against, where it differs from the label.
+  filterText?: string;
+  // The change that accepting the item makes, where it replaces more than the client would by itself.
+  textEdit?: TextEdit;
+}
+
+// Text written over a span of the document the request named.
+export interface TextEdit {
+  // The span replaced, on one line and holding the position asked about.
+  range: Range;
+  // What is written there.
+  newText: string;
 }
 
 // Text to show, and how it is marked up.
@@ -4311,6 +4323,8 @@ export function encodeCompletionItem(v: CompletionItem): string {
   if (v.detail !== undefined && v.detail !== "") parts.push(`${jstr("detail")}:${jstr(v.detail)}`);
   if (v.documentation !== undefined && v.documentation !== "") parts.push(`${jstr("documentation")}:${jstr(v.documentation)}`);
   if (v.sortText !== undefined && v.sortText !== "") parts.push(`${jstr("sortText")}:${jstr(v.sortText)}`);
+  if (v.filterText !== undefined && v.filterText !== "") parts.push(`${jstr("filterText")}:${jstr(v.filterText)}`);
+  if (v.textEdit !== undefined) parts.push(`${jstr("textEdit")}:${encodeTextEdit(v.textEdit)}`);
   return `{${parts.join(",")}}`;
 }
 
@@ -4322,6 +4336,25 @@ export function decodeCompletionItem(data: string): CompletionItem {
 
 function checkKeysCompletionItem(o: any): void {
   requireKeys(o, ["label"]);
+  if (o["textEdit"] != null) checkKeysTextEdit(o["textEdit"]);
+}
+
+export function encodeTextEdit(v: TextEdit): string {
+  const parts: string[] = [];
+  parts.push(`${jstr("range")}:${encodeRange(v.range)}`);
+  parts.push(`${jstr("newText")}:${jstr(v.newText)}`);
+  return `{${parts.join(",")}}`;
+}
+
+export function decodeTextEdit(data: string): TextEdit {
+  const o: any = JSON.parse(data);
+  checkKeysTextEdit(o);
+  return o as TextEdit;
+}
+
+function checkKeysTextEdit(o: any): void {
+  requireKeys(o, ["range", "newText"]);
+  if (o["range"] != null) checkKeysRange(o["range"]);
 }
 
 export function encodeMarkupContent(v: MarkupContent): string {
