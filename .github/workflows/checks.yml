@@ -2,8 +2,9 @@ name: Checks
 
 # The checks every push to main or to a release branch, and every pull request
 # into main, runs on a GitHub-hosted runner, beside api-compat.yml, and that can
-# also be started by hand on a branch or tag. A newer run on the same branch or
-# pull request cancels the run it supersedes.
+# also be started by hand on a branch or tag. A newer push to the same branch or
+# pull request cancels the run it supersedes; a run started by hand cancels none
+# and none cancels it.
 #
 # One job per codec, each building it and running its tests against the wire
 # vectors under testdata/, which every codec is checked against:
@@ -23,8 +24,10 @@ on:
 
 permissions: {}
 
+# A run started by hand has a group of its own, so hand runs never cancel or
+# displace one another.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
   cancel-in-progress: true
 
 jobs:
